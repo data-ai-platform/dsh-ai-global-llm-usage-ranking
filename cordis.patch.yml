@@ -1,0 +1,3 @@
+- insert:
+    - id: dsh-ai-global-llm-usage-ranking-plugin
+      name: 'dsh-ai-global-llm-usage-ranking'
