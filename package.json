@@ -1,6 +1,6 @@
 {
   "name": "dsh-ai-global-llm-usage-ranking",
-  "version": "0.3.6",
+  "version": "0.3.7",
   "description": "Explore global LLM usage rankings, shares and daily trends in DeepSeek Harness.",
   "type": "module",
   "main": "lib/index.js",
@@ -79,5 +79,13 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/data-ai-platform/dsh-ai-global-llm-usage-ranking.git"
+  },
+  "homepage": "https://github.com/data-ai-platform/dsh-ai-global-llm-usage-ranking#readme",
+  "bugs": {
+    "url": "https://github.com/data-ai-platform/dsh-ai-global-llm-usage-ranking/issues"
   }
 }
