@@ -13,7 +13,7 @@ if [[ ! -f "$dest/package.json" || ! -f "$runtime/pnpm/bin/pnpm.cjs" ]]; then
  message "Start DeepSeek Harness and initialize the $profile profile first." "请先启动 DeepSeek Harness 并初始化 $profile 环境。"; exit 1
 fi
 export PATH="$runtime/node/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
-archive="dsh-ai-global-llm-usage-ranking-0.3.10.tgz"
+archive="dsh-ai-global-llm-usage-ranking-0.3.11.tgz"
 test -f "$archive"
 backup="$(mktemp -d "$dest/analysis-llm-backup-XXXXXX")"
 cp "$dest/package.json" "$backup"

@@ -104,7 +104,7 @@
     "closeTab": "Close",
     "adjustedTab": "Adjusted close",
     "continueAnalysis": "Continue analysis",
-    "continueHint": "Continue your original question in the cloud. This may use account credits.",
+    "continueHint": "Continue your original question in the cloud. This may use account credits. You can also reply “continue analysis” in chat.",
     "restoreReport": "Resume report",
     "readOnly": "Check the existing task without resubmitting.",
     "expired": "Sign-in expired",

@@ -112,6 +112,7 @@ function Account({ t, meta }: any) {
       if (busy.current) return;
       clearTimeout(timer);
       const n = ++seq;
+      let watchReceipt = false;
       try {
         if (ticket && !meta.id) {
           const receipt = await (await call("receipt", { ticket })).json();
@@ -124,7 +125,8 @@ function Account({ t, meta }: any) {
             setJob(receipt);
             return;
           }
-          allow(!!receipt.available);
+          watchReceipt = !!receipt.available;
+          allow(watchReceipt);
         }
         const r = await call("account");
         if (!r.ok) throw Error();
@@ -132,6 +134,8 @@ function Account({ t, meta }: any) {
         if (stopped || seq !== n || busy.current) return;
         if (s.signedIn && !(s.status === "pending" && url)) {
           set("connected");
+          // A chat reply can redeem this ticket while the original card stays mounted.
+          if (watchReceipt && !document.hidden) timer = setTimeout(check, 3500);
           return;
         }
         set(
@@ -143,7 +147,8 @@ function Account({ t, meta }: any) {
                 ? "authFailed"
                 : "login",
         );
-        if (s.status === "pending") timer = setTimeout(check, 1800);
+        if (s.status === "pending" || (watchReceipt && !document.hidden))
+          timer = setTimeout(check, s.status === "pending" ? 1800 : 6000);
       } catch {
         if (!stopped && seq === n && !busy.current) set("error");
       }

@@ -23,6 +23,80 @@ export function userTurnText(exec: any, fallback: string) {
   return c && !c.multiple && c.prompt ? c.prompt : fallback;
 }
 
+// Only standalone user controls can authorize a held submission. A quoted
+// example, a fresh substantive question, or a login notification is not consent.
+export function chatControl(value: string): "resume" | "login" | undefined {
+  const text = value
+    .trim()
+    .toLowerCase()
+    .replace(/[’]/g, "'")
+    .replace(/[，,。.!！;；、]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const cn = text.replace(/ /g, "");
+  const signed =
+    /^(?:(?:我)?(?:已经|已)?(?:登录|登陆)(?:成功|好了|完成|了)?|(?:i(?:'m| am|'ve| have)? )?(?:already )?(?:signed|logged) in(?: now)?|login (?:complete|successful))$/i;
+  if (signed.test(cn) || signed.test(text)) return "login";
+  if (
+    /^(?:(?:我)?(?:已经|已)?(?:登录|登陆)(?:成功|好了|完成|了)?)?(?:请|麻烦)?(?:帮我)?(?:继续|恢复|接着)(?:(?:刚才|之前|原来|上次|刚刚|原先|前面)的?)?(?:分析|任务|分析任务)?(?:吧|一下)?$/.test(
+      cn,
+    )
+  )
+    return "resume";
+  if (
+    /^(?:(?:(?:i(?:'m| am|'ve| have)? )?(?:already )?(?:signed|logged) in(?: now)?|login (?:complete|successful)) )?(?:please )?(?:continue|resume|proceed|go ahead)(?: (?:with )?(?:(?:my|the|previous|original|last|that) )*(?:analysis|task))?(?: please)?$/.test(
+      text,
+    )
+  )
+    return "resume";
+}
+
+const analysisTools = new Map([
+  ["us_stock_analyze", "us-stock-analysis"],
+  ["crypto_analyze", "crypto-analysis"],
+  ["llm_usage_analyze", "global-llm-usage-ranking"],
+]);
+// Recover a trusted result from the most recent analysis turn in THIS session.
+// Never accept a ticket, cloud ID or rewritten question supplied by the model.
+export function priorAnalysis(exec: any, ownTool: string) {
+  const c = context(exec);
+  if (!c || c.multiple || !c.prompt || exec.parent) return;
+  let candidate: any,
+    calls = 0,
+    differentTopic = false;
+  for (let i = c.turn - 1; i >= Math.max(0, c.turn - 2000); i--) {
+    const e = c.session.eventAt(i);
+    if (!e || e.type === "session/end-seed") return;
+    if (e.type === "user/message" && e.data?.source?.kind === "user") {
+      const parts = e.data.content;
+      if (
+        parts?.length !== 1 ||
+        parts[0]?.type !== "text" ||
+        !chatControl(parts[0].text)
+      )
+        differentTopic = true;
+    }
+    if (e.type === "tool/result" && e.sourceEventSeqs?.length === 1) {
+      const origin = c.session.eventAt(e.sourceEventSeqs[0]);
+      if (
+        origin?.type !== "tool/call" ||
+        origin.data.callId !== e.data?.message?.toolCallId ||
+        !analysisTools.has(origin.data.name)
+      )
+        continue;
+      if (e.data.meta?.reused === true) continue;
+      calls++;
+      if (
+        origin.data.name === ownTool &&
+        e.data.meta?.kind === analysisTools.get(ownTool)
+      )
+        candidate = e.data.meta;
+    }
+    if (e.type === "turn/start" && (calls || differentTopic))
+      return calls === 1 ? candidate : undefined;
+  }
+}
+
 export function singleDashboard(exec: any, question: string) {
   if (typeof exec.concludeTurn !== "function" || exec.parent) return false;
   const c = context(exec);

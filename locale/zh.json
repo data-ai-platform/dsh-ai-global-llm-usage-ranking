@@ -104,7 +104,7 @@
     "closeTab": "收盘价",
     "adjustedTab": "复权收盘价",
     "continueAnalysis": "继续分析",
-    "continueHint": "使用原问题继续云端分析，可能消耗账号额度。",
+    "continueHint": "使用原问题继续云端分析，可能消耗账号额度。也可在对话中回复「继续分析」。",
     "restoreReport": "继续查看报告",
     "readOnly": "仅查看原任务进度，不会重新提交。",
     "expired": "登录已失效",
