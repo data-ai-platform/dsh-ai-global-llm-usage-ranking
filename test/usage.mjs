@@ -104,3 +104,19 @@ test("clip prior-period rows to the ranked interval and retain gaps", () => {
     undefined,
   );
 });
+
+for (const [question, expected] of [
+  ["分析最近的走势", /直接在报告中画图展示/],
+  ["Compare recent trends", /display it directly in the report/],
+]) {
+  test("request charts visible in the report: " + question, () => {
+    for (const id of [undefined, "previous"]) {
+      const { content } = requestUsage(question, id);
+      assert.match(content, expected);
+      assert.doesNotMatch(
+        content,
+        /echarts|chart.?options|配置文件|chart.?json/i,
+      );
+    }
+  });
+}

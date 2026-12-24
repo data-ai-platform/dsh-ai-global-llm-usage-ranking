@@ -37,6 +37,12 @@ export function replyLanguage(question: string): ReplyLanguage {
   return words.length >= 4 && words.length > han ? "en" : "zh";
 }
 
+export function chartInstruction(lang: ReplyLanguage) {
+  return lang === "zh"
+    ? " 如果图表有助于说明结果，请直接在报告中画图展示。"
+    : " When a chart helps explain the results, draw and display it directly in the report.";
+}
+
 export function replyInstruction(lang: ReplyLanguage) {
   return lang === "zh"
     ? " 除非用户明确指定其他输出语言，所有面向用户的内容均用简体中文，包括回答、报告、图例、坐标轴、表头和 HTML 提示。代码、标的、模型 ID 和单位原样保留。"

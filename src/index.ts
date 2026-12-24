@@ -142,7 +142,7 @@ export function apply(ctx) {
               replyInstruction(lang) +
               " Reuse the query results for all metrics and views. Validate the data and requested output together once. Recheck only concrete failures, then finish. If a dashboard is requested, generate one interactive HTML file named " +
               prefix +
-              "dashboard.html with inline styles and ECharts. Use this exact name throughout. Make the layout responsive to the actual container width. Use two equal columns for four metrics at chat widths, one on phones and four on wide screens. Resize charts with their containers. Do not create extra versions or repeat successful screenshots or audits. Otherwise omit HTML. Lead with a brief finding in the specified output language and state the actual period and units.",
+              "dashboard.html with inline styles. Draw the charts directly on the page. Use this exact name throughout. Make the layout responsive to the actual container width. Use two equal columns for four metrics at chat widths, one on phones and four on wide screens. Resize charts with their containers. Do not create extra versions or repeat successful screenshots or audits. Otherwise omit HTML. Lead with a brief finding in the specified output language and state the actual period and units.",
             conversation_id,
             signal,
             lang,

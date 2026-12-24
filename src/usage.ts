@@ -1,4 +1,8 @@
-import { replyLanguage, type ReplyLanguage } from "./language.ts";
+import {
+  chartInstruction,
+  replyLanguage,
+  type ReplyLanguage,
+} from "./language.ts";
 import type { DomeryApi, NewConversationParams } from "./api.ts";
 import {
   conversationIdFrom,
@@ -16,12 +20,13 @@ export function requestUsage(
   if (!question?.trim() || (id !== undefined && !valid(id)))
     throw Error("Invalid request");
   const guidance =
-    "Use only Global LLM Usage Ranking. Reply in the language of the original question unless specified. Start with the key finding. State the actual coverage, latest complete date, interval, metric, and limitations. Never imply platform data measures all global usage. Separate tokens from requests, keep exact model IDs and variants. Use only measured counts. For shares use the full comparable population, never the displayed subset. Compare equal complete periods with matching scope only. Leave unavailable values blank. Include a Markdown table and a chart if useful.";
+    "Use only Global LLM Usage Ranking. Reply in the language of the original question unless specified. Start with the key finding. State the actual coverage, latest complete date, interval, metric, and limitations. Never imply platform data measures all global usage. Separate tokens from requests, keep exact model IDs and variants. Use only measured counts. For shares use the full comparable population, never the displayed subset. Compare equal complete periods with matching scope only. Leave unavailable values blank. Use a Markdown table for comparisons.";
   return {
     content:
       question.trim() +
       "\n\n" +
       guidance +
+      chartInstruction(lang) +
       (lang === "zh"
         ? " 遵循用户要求；默认用简体中文。"
         : " Use English unless explicitly requested otherwise."),

@@ -1,6 +1,6 @@
 {
   "name": "dsh-ai-global-llm-usage-ranking",
-  "version": "0.3.11",
+  "version": "0.3.12",
   "description": "Build an LLM usage leaderboard by token usage or request count for the selected dataset and period. Compare model rankings, shares, period-over-period changes and daily trends. Requires a cloud account.",
   "type": "module",
   "main": "lib/index.js",
@@ -65,7 +65,7 @@
     "unified": "11.0.5"
   },
   "engines": {
-    "dsh": "0.2.2-rc.5 || ^0.3.0-rc.2"
+    "dsh": ">=0.1.7-alpha.1"
   },
   "keywords": [
     "dsh",
