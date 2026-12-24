@@ -194,6 +194,7 @@ function Account({ t, meta }: any) {
         t={t}
         meta={{
           title: meta.title,
+          lang: meta.lang,
           ticket,
           resumed: true,
           terminal: true,
@@ -278,7 +279,16 @@ function Account({ t, meta }: any) {
     </section>
   );
 }
-function Card({ meta, t }) {
+function translator(lang: "zh" | "en") {
+  const messages = lang === "zh" ? zh.messages : en.messages;
+  return (key: string) =>
+    Object.hasOwn(messages, key)
+      ? messages[key]
+      : (en.messages[key] ?? en.messages.error);
+}
+function Card({ meta, t: fallback }) {
+  const t =
+    meta.lang === "en" || meta.lang === "zh" ? translator(meta.lang) : fallback;
   const { id, mid } = meta;
   const [job, update] = useState<any>({
     state: meta.state === "ready" ? "checking" : meta.state,
@@ -570,7 +580,7 @@ function Waiting({ t, preparing, callId }) {
   return (
     <Report
       busy
-      t={t}
+      t={snapshot.lang ? translator(snapshot.lang) : t}
       connecting={preparing}
       question={snapshot.title}
       preview={snapshot.preview}
@@ -603,11 +613,7 @@ export function apply(ctx) {
         const active =
           typeof snapshot === "string" ? snapshot : snapshot?.active;
         const lang = language(active ?? props.t?.("language"));
-        const messages = lang === "zh" ? zh.messages : en.messages;
-        const t = (key: string) =>
-          Object.hasOwn(messages, key)
-            ? messages[key]
-            : (en.messages[key] ?? en.messages.error);
+        const t = translator(lang);
         useEffect(() => {
           if (slot !== "conversation.chat.turnTail") return;
           const active = sidebar?.active?.();

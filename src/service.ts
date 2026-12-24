@@ -41,8 +41,13 @@ export function failure(e: unknown) {
   }
   return "error";
 }
-export async function launch(q: string, id?: string, signal?: AbortSignal) {
-  return start(await client(signal), q, id);
+export async function launch(
+  q: string,
+  id?: string,
+  signal?: AbortSignal,
+  lang?: "zh" | "en",
+) {
+  return start(await client(signal), q, id, lang);
 }
 export async function status(id: string, mid: string, signal?: AbortSignal) {
   const result = await inspect(await client(signal), id, mid);

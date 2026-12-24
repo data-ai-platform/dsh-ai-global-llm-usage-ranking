@@ -18,6 +18,11 @@ function context(exec: any) {
   }
 }
 
+export function userTurnText(exec: any, fallback: string) {
+  const c = context(exec);
+  return c && !c.multiple && c.prompt ? c.prompt : fallback;
+}
+
 export function singleDashboard(exec: any, question: string) {
   if (typeof exec.concludeTurn !== "function" || exec.parent) return false;
   const c = context(exec);

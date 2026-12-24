@@ -1,7 +1,7 @@
 {
   "name": "dsh-ai-global-llm-usage-ranking",
-  "version": "0.3.9",
-  "description": "Explore global LLM usage rankings, shares and daily trends in DeepSeek Harness.",
+  "version": "0.3.10",
+  "description": "Build an LLM usage leaderboard by token usage or request count for the selected dataset and period. Compare model rankings, shares, period-over-period changes and daily trends. Requires a cloud account.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
@@ -31,7 +31,6 @@
     "client": {
       "inject": [
         "@deepseek-ai/dsh-client-locale",
-        "@deepseek-ai/dsh-client-runtime",
         "@deepseek-ai/dsh-client-ui-plugin-manager",
         "@deepseek-ai/dsh-client-ui-tool"
       ],
@@ -66,7 +65,7 @@
     "unified": "11.0.5"
   },
   "engines": {
-    "dsh": "^0.3.0-rc.2"
+    "dsh": "0.2.2-rc.5 || ^0.3.0-rc.2"
   },
   "keywords": [
     "dsh",

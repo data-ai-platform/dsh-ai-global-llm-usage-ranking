@@ -1,3 +1,4 @@
+import { replyLanguage, type ReplyLanguage } from "./language.ts";
 import type { DomeryApi, NewConversationParams } from "./api.ts";
 import {
   conversationIdFrom,
@@ -10,21 +11,33 @@ export const valid = (v: unknown): v is string =>
 export function requestUsage(
   question: string,
   id?: string,
+  lang: ReplyLanguage = replyLanguage(question),
 ): NewConversationParams {
   if (!question?.trim() || (id !== undefined && !valid(id)))
     throw Error("Invalid request");
   const guidance =
     "Use only Global LLM Usage Ranking. Reply in the language of the original question unless specified. Start with the key finding. State the actual coverage, latest complete date, interval, metric, and limitations. Never imply platform data measures all global usage. Separate tokens from requests, keep exact model IDs and variants. Use only measured counts. For shares use the full comparable population, never the displayed subset. Compare equal complete periods with matching scope only. Leave unavailable values blank. Include a Markdown table and a chart if useful.";
   return {
-    content: question.trim() + "\n\n" + guidance,
+    content:
+      question.trim() +
+      "\n\n" +
+      guidance +
+      (lang === "zh"
+        ? " 遵循用户要求；默认用简体中文。"
+        : " Use English unless explicitly requested otherwise."),
     model_id: "20210", // DeepSeek V4.1 Flash
     thinking_enabled: false,
     repo_info: [{ type: "table_repo", values: [repo] }],
     ...(id ? { conversation_id: id } : {}),
   };
 }
-export async function start(api: DomeryApi, q: string, previous?: string) {
-  const r = await api.newConversation(requestUsage(q, previous));
+export async function start(
+  api: DomeryApi,
+  q: string,
+  previous?: string,
+  lang?: ReplyLanguage,
+) {
+  const r = await api.newConversation(requestUsage(q, previous, lang));
   const id = conversationIdFrom(r) || previous,
     mid = messageIdFrom(r);
   if (!valid(id) || !valid(mid)) throw Error("Unconfirmed submission");
