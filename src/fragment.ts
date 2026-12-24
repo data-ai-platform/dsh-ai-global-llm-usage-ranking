@@ -11,6 +11,7 @@ export type DomeryOAuthStatus =
   | "none";
 export type ApiErrorKind =
   | "auth"
+  | "permission"
   | "auth-service"
   | "business"
   | "network"
@@ -20,16 +21,17 @@ export type ApiErrorKind =
 const AUTH_KEYWORDS = [
   "unauthorized",
   "unauthenticated",
-  "forbidden",
-  "token",
-  "expired",
-  "access_token",
+  "invalid_token",
+  "invalid token",
+  "token expired",
+  "token has expired",
+  "expired token",
+  "token已过期",
+  "token无效",
   "未授权",
   "未登录",
   "鉴权",
   "登录已过期",
-  "无权限",
-  "权限不足",
 ];
 const AUTH_SERVICE_DOWN_KEYWORDS = [
   "鉴权服务",
@@ -229,6 +231,8 @@ export function classifyMessage(message: string): ApiErrorKind {
   const lower = message.toLowerCase();
   if (AUTH_SERVICE_DOWN_KEYWORDS.some((k) => lower.includes(k)))
     return "auth-service";
+  if (/forbidden|permission denied|access denied|无权限|权限不足/.test(lower))
+    return "permission";
   if (AUTH_KEYWORDS.some((k) => lower.includes(k))) return "auth";
   return "business";
 }

@@ -23,6 +23,8 @@ export async function waitForAnalysis(
       }
     } catch (e) {
       signal.throwIfAborted();
+      if (e instanceof DomeryApiError && e.kind === "permission")
+        return "permission";
       if (e instanceof DomeryApiError && e.kind === "auth") return "login";
       if (++errors >= 3) return "error";
     }

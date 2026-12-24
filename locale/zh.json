@@ -13,7 +13,7 @@
     "authorize": "登录授权",
     "reconnect": "重新授权",
     "error": "连接失败",
-    "authorized": "已登录，请重新发送需求",
+    "authorized": "已登录。如需开始新分析，请重新发送原问题。",
     "stopped": "已停止",
     "retry": "刷新",
     "reconnecting": "正在重新连接…",
@@ -102,6 +102,19 @@
     "chartsTab": "图表",
     "dateTab": "日期",
     "closeTab": "收盘价",
-    "adjustedTab": "复权收盘价"
+    "adjustedTab": "复权收盘价",
+    "continueAnalysis": "继续分析",
+    "continueHint": "使用原问题继续云端分析，可能消耗账号额度。",
+    "restoreReport": "继续查看报告",
+    "readOnly": "仅查看原任务进度，不会重新提交。",
+    "expired": "登录已失效",
+    "authFailed": "授权未完成，请重试",
+    "reopen": "重新打开授权页",
+    "returnHint": "请在浏览器完成授权，再返回此处。",
+    "permission": "当前账号无权访问该数据，请检查数据权限。",
+    "submitting": "正在提交分析…",
+    "restoring": "正在读取分析进度…",
+    "cloudRunning": "云端分析中",
+    "cloudDone": "云端分析完成"
   }
 }

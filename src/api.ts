@@ -58,6 +58,7 @@ export function makeDomeryApi(
   config: DomeryClientConfig,
   fetchImpl: typeof fetch = fetch,
   outerSignal?: AbortSignal,
+  onRejected?: () => void,
 ): DomeryApi {
   async function post(
     url: string,
@@ -93,11 +94,13 @@ export function makeDomeryApi(
       if (!response.ok) {
         const detail = `HTTP ${response.status}`;
         const kind: ApiErrorKind =
-          response.status === 401 || response.status === 403
+          response.status === 401
             ? "auth"
-            : classifyMessage(body) === "auth"
-              ? "auth"
-              : "business";
+            : response.status === 403
+              ? "permission"
+              : response.status >= 500 || response.status === 429
+                ? "network"
+                : classifyMessage(body);
         throw new DomeryApiError(kind, detail, response.status);
       }
 
@@ -113,7 +116,11 @@ export function makeDomeryApi(
       if (typeof code === "number" && code !== 0) {
         const message = String(result.message ?? result.msg ?? "");
         throw new DomeryApiError(
-          classifyMessage(message),
+          code === 401
+            ? "auth"
+            : code === 403
+              ? "permission"
+              : classifyMessage(message),
           `Domery error ${code}`,
           undefined,
           traceId,
@@ -121,7 +128,10 @@ export function makeDomeryApi(
       }
       return result;
     } catch (error) {
-      if (error instanceof DomeryApiError) throw error;
+      if (error instanceof DomeryApiError) {
+        if (error.kind === "auth") onRejected?.();
+        throw error;
+      }
       const reason =
         error instanceof Error
           ? `${error.name}: ${error.message}`

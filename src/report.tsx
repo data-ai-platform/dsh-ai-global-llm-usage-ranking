@@ -392,6 +392,9 @@ export function Report({
         overflowWrap: "anywhere",
       }}
     >
+      {terminal && active && !preview && summary?.lead && (
+        <div style={{ marginBottom: 12 }}>{summary.lead}</div>
+      )}
       {terminal && preview?.grid?.length > 1 && (
         <div style={{ marginBottom: 12, lineHeight: 1.6 }}>
           {preview.ranking?.length ? (

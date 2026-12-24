@@ -637,7 +637,7 @@ export function createDomeryOAuth(
     async status(): Promise<OAuthPageState> {
       const current = currentResult();
       const token = await readTokenFile(config.tokenFile);
-      const signedIn = token.length > 0 || current.status === "authorized";
+      const signedIn = token.length > 0;
       if (current.status === "pending") {
         return {
           signedIn,

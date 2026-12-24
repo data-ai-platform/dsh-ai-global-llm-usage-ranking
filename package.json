@@ -1,6 +1,6 @@
 {
   "name": "dsh-ai-global-llm-usage-ranking",
-  "version": "0.3.7",
+  "version": "0.3.9",
   "description": "Explore global LLM usage rankings, shares and daily trends in DeepSeek Harness.",
   "type": "module",
   "main": "lib/index.js",

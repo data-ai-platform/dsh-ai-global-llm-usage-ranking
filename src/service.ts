@@ -1,3 +1,9 @@
+import { tracker } from "./progress.ts";
+import { createHash } from "node:crypto";
+import type { continuations } from "./resume.ts";
+const fingerprint = (v: string) =>
+  createHash("sha256").update(v.trim()).digest("hex");
+let rejected = "";
 import { fetchDashboard } from "./dashboard.ts";
 import { loadChart } from "./source.ts";
 import { recoverTrend } from "./progress.ts";
@@ -22,11 +28,18 @@ export function client(signal?: AbortSignal) {
         },
         fetch,
         signal,
+        () => {
+          rejected = fingerprint(token);
+        },
       );
     });
 }
 export function failure(e: unknown) {
-  return e instanceof DomeryApiError && e.kind === "auth" ? "login" : "error";
+  if (e instanceof DomeryApiError) {
+    if (e.kind === "permission") return "permission";
+    if (e.kind === "auth") return "login";
+  }
+  return "error";
 }
 export async function launch(q: string, id?: string, signal?: AbortSignal) {
   return start(await client(signal), q, id);
@@ -56,7 +69,11 @@ function json(value: unknown, code = 200) {
 export function handlers(
   auth: ReturnType<typeof account>,
   active = new Map<string, () => unknown>(),
+  pending?: ReturnType<typeof continuations>,
 ) {
+  // Reuse the regular per-analysis file tracker. A read-only status check
+  // cannot start a task. Scope previews to the exact receipt and message.
+  const previews = new Map<string, ReturnType<typeof tracker>>();
   return async (request: Request) => {
     if (
       request.method !== "POST" ||
@@ -64,11 +81,26 @@ export function handlers(
     )
       return json({}, 415);
     try {
-      const { action, id, mid, locale, callId } = await request.json();
+      const { action, id, mid, locale, callId, ticket } = await request.json();
       if (action === "progress" && typeof callId === "string")
         return json(active.get(callId)?.() ?? {});
       if (action === "login") return json(await auth.login(language(locale)));
-      if (action === "account") return json(await auth.status());
+      if (action === "account") {
+        const current = await auth.status();
+        if (
+          current.signedIn &&
+          rejected &&
+          fingerprint(await readFile(settings.tokenFile, "utf8")) === rejected
+        )
+          return json({
+            signedIn: false,
+            status: current.status === "pending" ? "pending" : "expired",
+          });
+        return json(current);
+      }
+      if (pending && (action === "resume" || action === "receipt"))
+        return json(await pending.resolve(ticket, action === "resume"));
+
       if (!valid(id) || !valid(mid)) return json({}, 400);
       if (action === "restoreTrend")
         return json(
@@ -83,11 +115,57 @@ export function handlers(
           await fetchDashboard(await client(signal), id, mid, signal),
         );
       }
-      if (action === "status")
-        return json(await status(id, mid, request.signal));
+      if (action === "status") {
+        const result = await status(id, mid, request.signal);
+        if (!pending || !ticket) return json(result);
+        if (result.state === "ready") {
+          const observed = previews.has(ticket);
+          previews.delete(ticket);
+          if (observed)
+            return json({
+              ...result,
+              finishedAt: await pending.finish(ticket, id, mid),
+            });
+          const receipt = await pending.resolve(ticket, false);
+          return json({
+            ...result,
+            finishedAt:
+              "id" in receipt && receipt.id === id && receipt.mid === mid
+                ? receipt.finishedAt
+                : undefined,
+          });
+        }
+        if (result.state !== "pending") {
+          if (result.state !== "unresolved") previews.delete(ticket);
+          return json(result);
+        }
+        const receipt = await pending.resolve(ticket, false);
+        if (
+          !("id" in receipt) ||
+          receipt.id !== id ||
+          receipt.mid !== mid ||
+          !receipt.prefix
+        )
+          return json(result);
+        let task = previews.get(ticket);
+        if (!task) {
+          task = tracker(id, receipt.prefix, !!receipt.followUp);
+          previews.set(ticket, task);
+          // Drop inactive snapshots even if a chat was closed mid-analysis.
+          setTimeout(() => {
+            if (previews.get(ticket) === task) previews.delete(ticket);
+          }, 15 * 60_000).unref();
+        }
+        void task.tick(client, AbortSignal.timeout(7000));
+        const { preview, html } = task.snapshot();
+        return json({ ...result, preview, html });
+      }
       return json({}, 400);
     } catch (e) {
-      return json({ state: failure(e) }, failure(e) === "login" ? 401 : 502);
+      return json(
+        { state: failure(e) },
+        failure(e) === "login" ? 401 : failure(e) === "permission" ? 403 : 502,
+      );
     }
   };
 }

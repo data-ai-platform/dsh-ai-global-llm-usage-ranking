@@ -13,7 +13,7 @@
     "authorize": "Sign in",
     "reconnect": "Reconnect",
     "error": "Connection failed",
-    "authorized": "Connected. Send your request again.",
+    "authorized": "Signed in. Resend the original question to start a new analysis.",
     "stopped": "Stopped",
     "retry": "Refresh",
     "reconnecting": "Reconnecting…",
@@ -102,6 +102,19 @@
     "chartsTab": "Charts",
     "dateTab": "Date",
     "closeTab": "Close",
-    "adjustedTab": "Adjusted close"
+    "adjustedTab": "Adjusted close",
+    "continueAnalysis": "Continue analysis",
+    "continueHint": "Continue your original question in the cloud. This may use account credits.",
+    "restoreReport": "Resume report",
+    "readOnly": "Check the existing task without resubmitting.",
+    "expired": "Sign-in expired",
+    "authFailed": "Authorization failed",
+    "reopen": "Reopen page",
+    "returnHint": "Finish in your browser and return here.",
+    "permission": "Access denied for this dataset. Check account permissions.",
+    "submitting": "Submitting analysis…",
+    "restoring": "Loading analysis status…",
+    "cloudRunning": "Cloud analysis in progress",
+    "cloudDone": "Cloud analysis complete"
   }
 }

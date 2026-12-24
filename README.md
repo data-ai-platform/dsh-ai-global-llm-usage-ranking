@@ -9,3 +9,5 @@ Install the local .tgz in the plugin manager and restart DeepSeek Harness. Sign 
 Charts follow report order and use the supplied ECharts options or the corresponding report image.
 
 Available data and interactive HTML reports appear in chat. Enlarge the preview to explore it. The final view uses the report for this message, with charts or a table as fallback. Open the full report to continue in the original conversation.
+
+After signing in from chat, click **Continue analysis** on the original card. Pending requests stay in memory for 30 minutes. Resend the question after expiry or restart if it was never submitted. Submitted task IDs are saved locally so a refresh only checks the existing task.
