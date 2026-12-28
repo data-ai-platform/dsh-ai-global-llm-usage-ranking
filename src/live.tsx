@@ -1,10 +1,16 @@
+import { LanguageMenu, localDate } from "./display.tsx";
 import { useState } from "react";
 import { accent, action, hint, row, rule } from "./inline.tsx";
 
 export function liveData(p: any, t) {
   const dates = p.market?.dates ?? p.daily?.days;
   const period =
-    p.dates || (dates?.length ? dates[0] + " – " + dates.at(-1) : "");
+    p.dates ||
+    (dates?.length
+      ? (t.lang ? localDate(t, dates[0]) : dates[0]) +
+        " – " +
+        (t.lang ? localDate(t, dates.at(-1)) : dates.at(-1))
+      : "");
   const names = (p.market?.lines ?? p.daily?.lines ?? []).map((l) => l.name);
   const grid = p.grid || [];
   const labels = {
@@ -25,9 +31,15 @@ export function liveData(p: any, t) {
       if (!i) return labels[k] ? t(labels[k]) : v;
       if (v === "" || v == null) return "—";
       if (k === "share_pct" || k === "change_pct")
-        return (k === "change_pct" && +v > 0 ? "+" : "") + v + "%";
+        return (
+          (k === "change_pct" && +v > 0 ? "+" : "") +
+          (t.lang && Number.isFinite(+v)
+            ? Number(v).toLocaleString(t.lang, { maximumFractionDigits: 10 })
+            : v) +
+          "%"
+        );
       if ((k === "tokens" || k === "requests") && Number.isSafeInteger(+v))
-        return Number(v).toLocaleString("en-US");
+        return Number(v).toLocaleString(t.lang || "en-US");
       return v;
     }),
   );
@@ -37,7 +49,12 @@ export function liveData(p: any, t) {
         [t("symbol"), ...matrix.names],
         ...matrix.data.map((r, i) => [
           matrix.names[i],
-          ...r.map((v) => v.toFixed(3)),
+          ...r.map((v) =>
+            v.toLocaleString(t.lang || "en", {
+              minimumFractionDigits: 3,
+              maximumFractionDigits: 3,
+            }),
+          ),
         ]),
       ]
     : [];
@@ -77,6 +94,9 @@ export function Live({
       }}
     >
       <style>{`@media(prefers-reduced-motion:no-preference){@keyframes dshPulse{50%{opacity:.42;box-shadow:0 0 0 5px #15998523}}@keyframes dshEnter{from{opacity:0;transform:translateY(3px)}}[data-live] .dsh-dot{animation:dshPulse 1.65s ease-in-out infinite}[data-live] .dsh-new{animation:dshEnter .26s ease-out}}`}</style>
+      <div style={{ float: "right", marginLeft: 6 }}>
+        <LanguageMenu t={t} />
+      </div>
       {data && (
         <div className="dsh-new" key={stage}>
           <div style={{ ...row, gap: 8 }}>

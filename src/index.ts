@@ -1,3 +1,4 @@
+import { detectUi } from "./ui-locale.ts";
 import { continuations, continueChat } from "./resume.ts";
 import { replyInstruction, replyLanguage } from "./language.ts";
 import {
@@ -118,6 +119,7 @@ export function apply(ctx) {
       return once(exec, question, conversation_id, async () => {
         const user = userTurnText(exec, "");
         const lang = replyLanguage(user || question);
+        const displayLang = detectUi(user || question);
         const control = chatControl(user);
         if (control || chatControl(question)) {
           exec.signal.throwIfAborted();
@@ -148,10 +150,12 @@ export function apply(ctx) {
             lang,
           );
         try {
+          active.set(key, () => ({ displayLang, lang }));
           const { id, mid } = await submit(exec.signal);
           const job = tracker(id, prefix, !!conversation_id);
           active.set(key, () => ({
             ...job.snapshot(),
+            displayLang,
             lang,
             title: question.slice(0, 180),
           }));
@@ -163,7 +167,7 @@ export function apply(ctx) {
             return s;
           }, exec.signal);
           const out = result(state, id, mid, question.slice(0, 180));
-          Object.assign(out.payload, { lang });
+          Object.assign(out.payload, { displayLang, lang });
           out.text += replyInstruction(lang);
           if (state === "ready") {
             const [events] = await Promise.all([
@@ -220,7 +224,7 @@ export function apply(ctx) {
           exec.signal.throwIfAborted();
           const state = failure(e);
           const out = result(state);
-          Object.assign(out.payload, { lang });
+          Object.assign(out.payload, { displayLang, lang });
           out.text += replyInstruction(lang);
           if (state === "login")
             Object.assign(out.payload, {
@@ -254,15 +258,19 @@ export function apply(ctx) {
     },
     ...presentation,
     async execute({ conversation_id: id, message_id: mid }, exec) {
+      const displayLang = detectUi(userTurnText(exec, ""));
       try {
         const current = await status(id, mid, exec.signal);
         const out = result(current.state, id, mid);
+        Object.assign(out.payload, { displayLang });
         if (current.state === "ready") out.text += evidence(current.summary);
         return out;
       } catch (e) {
         const state = failure(e);
         if (state !== "error") exec.concludeTurn?.();
-        return result(state, id, mid);
+        const out = result(state, id, mid);
+        Object.assign(out.payload, { displayLang });
+        return out;
       }
     },
   });

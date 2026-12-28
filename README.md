@@ -12,4 +12,4 @@ Available data and interactive HTML reports appear in chat. Enlarge the preview 
 
 After signing in, reply **Signed in, please continue** in the same chat or click **Continue analysis** on the original card. Both use the same request. Confirming sign-in alone does not submit it. Pending requests stay in memory for 30 minutes. Resend the question after expiry or restart if it was never submitted. Submitted task IDs are saved locally so a refresh only checks the existing task.
 
-Host compatibility: DSH `>=0.1.7-alpha.1`. Representative releases through `0.4.0-alpha.1` were tested; newer releases are not blocked by an artificial upper limit. Analysis cards and reports follow the question language (Chinese or English); explicitly requesting the other language takes precedence. Settings follow the UI language.
+Host compatibility: DSH `>=0.1.7-alpha.1`. Representative releases through `0.4.0-alpha.1` were tested; newer releases are not blocked by an artificial upper limit. The globe menu switches controls among 12 languages for this chat. Auto follows each question. Reports keep their original language.

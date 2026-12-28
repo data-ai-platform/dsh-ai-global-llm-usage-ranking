@@ -88,7 +88,7 @@ test("host tool slot renders localized progress before the first file", async ()
     },
   });
   const html = renderToStaticMarkup(
-    createElement(Tool, { phase: "start", callId: "sample", block: {} }),
+    createElement(Tool, { phase: "start", callId: "sample", block: {input:{question:"请分析模型用量"}} }),
   );
   assert.match(html, /data-live="fetching"/);
   assert.match(html, /正在获取/);

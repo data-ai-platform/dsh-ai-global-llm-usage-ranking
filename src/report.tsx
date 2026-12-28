@@ -1,3 +1,4 @@
+import { LanguageMenu, localDate } from "./display.tsx";
 import { dailyGrid } from "./turn.ts";
 import { Dashboard } from "./board.tsx";
 import { Live, liveData } from "./live.tsx";
@@ -325,6 +326,15 @@ function datasets(parts, t, crypto) {
       const rows = dailyGrid(preview);
       if (!rows.length) continue;
       rows[0][0] = t("dateTab");
+      if (t.lang)
+        for (const cells of rows.slice(1)) {
+          cells[0] = localDate(t, cells[0]);
+          for (let i = 1; i < cells.length; i++)
+            if (/^[-+]?\d+(?:\.\d+)?$/.test(cells[i]))
+              cells[i] = Number(cells[i]).toLocaleString(t.lang, {
+                maximumFractionDigits: 10,
+              });
+        }
       add(
         "dailyTab",
         rows,
@@ -392,6 +402,16 @@ export function Report({
         overflowWrap: "anywhere",
       }}
     >
+      <div
+        style={{
+          float: "right",
+          marginLeft: 6,
+          position: "relative",
+          zIndex: 1,
+        }}
+      >
+        <LanguageMenu t={t} />
+      </div>
       {terminal && active && !preview && summary?.lead && (
         <div style={{ marginBottom: 12 }}>{summary.lead}</div>
       )}
