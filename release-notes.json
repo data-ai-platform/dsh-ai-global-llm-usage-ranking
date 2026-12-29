@@ -1,0 +1,74 @@
+[
+  {
+    "version": "0.7.15",
+    "level": "feature",
+    "text": {
+      "en": "A simpler update notice and clearer controls for automatic updates.",
+      "zh": "更新提醒更简洁，设置页的开关更清晰。",
+      "zh-Hant": "更新提醒更簡潔，設定頁的開關更清楚。",
+      "ja": "更新通知を簡潔にし、自動確認とアイドル時のインストールを個別に設定できるようにしました。",
+      "ko": "업데이트 알림이 간결해지고 자동 확인과 유휴 시 설치 설정이 더 명확해졌습니다.",
+      "es": "Avisos más sencillos y controles más claros para las actualizaciones automáticas.",
+      "fr": "Des notifications plus simples et des réglages de mise à jour plus clairs.",
+      "de": "Kompaktere Hinweise und übersichtlichere Einstellungen für automatische Updates.",
+      "pt": "Avisos mais simples e controles mais claros para atualizações automáticas.",
+      "ru": "Уведомления стали короче, а настройки автообновлений понятнее.",
+      "id": "Notifikasi lebih ringkas dan pengaturan pembaruan otomatis lebih jelas.",
+      "vi": "Thông báo gọn hơn và cài đặt cập nhật tự động rõ ràng hơn."
+    }
+  },
+  {
+    "version": "0.7.14",
+    "level": "feature",
+    "text": {
+      "en": "See changes for all your analysis plugins together in New Chat.",
+      "zh": "在新会话中集中查看分析插件的更新内容。",
+      "zh-Hant": "在新對話中集中查看分析外掛的更新內容。",
+      "ja": "新しいチャットで分析プラグインの更新内容をまとめて確認できます。",
+      "ko": "새 대화에서 분석 플러그인의 업데이트를 한눈에 확인하세요.",
+      "es": "Consulta las novedades de tus complementos de análisis en un nuevo chat.",
+      "fr": "Retrouvez les nouveautés des modules d’analyse dans une nouvelle conversation.",
+      "de": "Im neuen Chat sehen Sie die Änderungen aller Analyse-Plugins auf einen Blick.",
+      "pt": "Confira as novidades dos plugins de análise em uma nova conversa.",
+      "ru": "В новом чате можно увидеть изменения всех плагинов анализа.",
+      "id": "Lihat pembaruan plugin analisis di percakapan baru.",
+      "vi": "Xem các cập nhật của tiện ích phân tích trong cuộc trò chuyện mới."
+    }
+  },
+  {
+    "version": "0.7.13",
+    "level": "feature",
+    "text": {
+      "en": "Market plugins now install updates when idle by default. Change this in plugin settings.",
+      "zh": "市场版默认在空闲时安装更新，可在插件设置中关闭。",
+      "zh-Hant": "市集版預設在閒置時安裝更新，可在外掛設定中關閉。",
+      "ja": "マーケット版は待機中の自動更新が既定でオンです。設定で変更できます。",
+      "ko": "마켓 버전은 유휴 시 자동 업데이트가 기본으로 켜집니다. 설정에서 끌 수 있습니다.",
+      "es": "La versión del mercado se actualiza por defecto en reposo. Puedes desactivarlo en los ajustes.",
+      "fr": "Par défaut, la version du marché se met à jour en période d’inactivité. Modifiable dans les réglages.",
+      "de": "Die Marktversion installiert Updates standardmäßig bei Inaktivität. In den Einstellungen abschaltbar.",
+      "pt": "Por padrão, a versão da loja atualiza durante a inatividade. Desative nas configurações.",
+      "ru": "Версия из магазина по умолчанию обновляется при простое. Это можно отключить в настройках.",
+      "id": "Versi dari pasar otomatis diperbarui saat tidak aktif. Nonaktifkan di pengaturan bila perlu.",
+      "vi": "Bản từ cửa hàng mặc định cập nhật khi rảnh. Bạn có thể tắt trong cài đặt."
+    }
+  },
+  {
+    "version": "0.7.10",
+    "level": "feature",
+    "text": {
+      "en": "Explore usage peaks and model releases together. News retrieval retries once if interrupted. Charts remain available.",
+      "zh": "可对照用量峰值与模型发布事件。 资讯读取中断会重试一次，图表仍可查看。",
+      "zh-Hant": "可對照用量高峰與模型發布事件。 資訊讀取中斷會重試一次，仍可檢視圖表。",
+      "ja": "使用量のピークとモデル公開日を比較できます。 ニュースの取得が中断すると一度再試行します。チャートは引き続き表示できます。",
+      "ko": "사용량 정점과 모델 출시를 비교하세요. 뉴스 조회 중단 시 한 번 재시도하며 차트는 계속 표시됩니다.",
+      "es": "Compara los picos de uso con los lanzamientos de modelos. Si falla la consulta de noticias, se reintenta una vez. Los gráficos siguen disponibles.",
+      "fr": "Comparez les pics d’utilisation et les sorties de modèles. En cas d’interruption des actualités, une nouvelle tentative est faite. Les graphiques restent accessibles.",
+      "de": "Nutzungsspitzen mit Modellveröffentlichungen vergleichen. Bei unterbrochenem Nachrichtenabruf erfolgt ein neuer Versuch. Diagramme bleiben sichtbar.",
+      "pt": "Compare picos de uso e lançamentos de modelos. Se a busca de notícias falhar, haverá outra tentativa. Os gráficos continuam disponíveis.",
+      "ru": "Сопоставьте пики использования с выходом моделей. При сбое загрузки новостей выполняется ещё одна попытка. Графики остаются доступны.",
+      "id": "Bandingkan puncak penggunaan dan peluncuran model. Jika pengambilan berita terputus, sistem mencoba sekali lagi. Grafik tetap tersedia.",
+      "vi": "So sánh đỉnh sử dụng với thời điểm phát hành mô hình. Nếu tải tin bị gián đoạn, hệ thống sẽ thử lại một lần. Biểu đồ vẫn hiển thị."
+    }
+  }
+]

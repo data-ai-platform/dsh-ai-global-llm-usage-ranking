@@ -23,3 +23,9 @@ Drag over the daily series or adjust the two sliders to select an interval. Chan
 ### Event dates and public sources
 
 When news is requested the plugin may read up to seven public HTTPS articles on approved sites and the official DeepSeek update log for matching models. It sends no sign-in credentials or conversation text to those sites. Sites can see the network address of the DSH host. Publication dates, search dates, and observed changes are distinct. Hover or select a date to compare. Use “no web search” to opt out.
+
+## Plugin updates
+
+Open the plugin settings to check versions, read release notes or manage **Install when idle**. Automatic checks are enabled by default. Opening a report or returning to DSH reuses checks for 15 minutes. While DSH stays open the plugin also checks hourly. If an update is available, the plugin can fetch public release notes from its GitHub repository. This request contains no analysis or chat content.
+
+Install when idle defaults to on for desktop npm packages managed by DSH Market. You can turn it off at any time. It uses DSH Market for eligible npm releases on desktop, waits for two minutes of inactivity away from the report and defers during analysis or authorization. Local packages stay on their existing source. Save your work and fully restart DSH to load the installed version.

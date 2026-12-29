@@ -12,7 +12,7 @@ type IDs = {
   followUp?: boolean;
   search?: boolean;
 };
-type Entry = { start: () => Promise<IDs>; task?: Promise<IDs> };
+type Entry = { done?: boolean; start: () => Promise<IDs>; task?: Promise<IDs> };
 // Only an original tool invocation can issue a continuation. No questions,
 // tokens or authorization links are written to the receipt.
 export function continuations(
@@ -80,6 +80,7 @@ export function continuations(
     const path = join(dir, key + ".json");
     const temp = path + "." + randomUUID();
     ids.finishedAt = Date.now();
+    if (entries.has(key)) entries.get(key)!.done = true;
     try {
       await writeFile(temp, JSON.stringify(ids), { flag: "wx", mode: 0o600 });
       await rename(temp, path);
@@ -88,7 +89,12 @@ export function continuations(
     }
     return ids.finishedAt;
   }
-  return { hold, resolve, finish };
+  return {
+    hold,
+    resolve,
+    finish,
+    busy: () => Array.from(entries.values()).some((e) => !e.done),
+  };
 }
 
 // The chat entry has no submission callback. It can only redeem a trusted

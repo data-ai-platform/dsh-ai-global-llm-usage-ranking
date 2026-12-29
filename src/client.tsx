@@ -1,3 +1,10 @@
+import {
+  Preferences,
+  Version,
+  useAnalysisView,
+  startUpdates,
+  registerHome,
+} from "./version.tsx";
 import { newsNotice } from "./notice.ts";
 import { flowText } from "./event-labels.ts";
 import { approvalHint } from "./terms.ts";
@@ -115,6 +122,7 @@ const loginWarning = {
   vi: "Ba tiện ích dùng chung phiên đăng nhập. Cấp quyền ở môi trường khác có thể kết thúc phiên này.",
 };
 function Account({ t, meta, scope, inputActions }: any) {
+  useAnalysisView();
   const [state, set] = useState("checking"),
     [url, setUrl] = useState(""),
     [round, refresh] = useState(0);
@@ -265,7 +273,7 @@ function Account({ t, meta, scope, inputActions }: any) {
     );
   const waiting = state === "authorizing";
   return (
-    <section style={shell}>
+    <section style={shell} data-connected={connected}>
       <div style={row}>
         <UsageIcon />
         <LanguageMenu t={t} />
@@ -333,13 +341,20 @@ function Account({ t, meta, scope, inputActions }: any) {
     </section>
   );
 }
-function Card({ inputActions, meta, scope = "" }) {
+function Card({ inputActions, meta, scope = "", latest = false }) {
+  useAnalysisView();
   const t = useDisplay(meta, scope);
   return (
-    <CardBody inputActions={inputActions} meta={meta} t={t} scope={scope} />
+    <CardBody
+      latest={latest}
+      inputActions={inputActions}
+      meta={meta}
+      t={t}
+      scope={scope}
+    />
   );
 }
-function CardBody({ inputActions, meta, t, scope }) {
+function CardBody({ inputActions, meta, t, scope, latest }) {
   const { id, mid } = meta;
   const [job, update] = useState<any>({
     state: meta.state === "ready" ? "checking" : meta.state,
@@ -505,6 +520,7 @@ function CardBody({ inputActions, meta, t, scope }) {
           t={t}
           href={link(id)}
         />
+        {latest && <Version t={t} />}
       </>
     );
   if (state === "permission")
@@ -596,11 +612,14 @@ function Tail({ inputActions, turn, useChat, t, sessionId }) {
   const serialized = useChat((snapshot) =>
     JSON.stringify(reports(snapshot, turn.turn)),
   );
+  const latest = useChat((s) => s.timeline?.turnOrder?.at(-1) === turn.turn);
+  const cards = JSON.parse(serialized);
   return (
     <>
-      {JSON.parse(serialized).map((meta, i) => (
+      {cards.map((meta, i) => (
         <Card
           inputActions={inputActions}
+          latest={latest && i === cards.length - 1}
           key={(meta.mid || meta.ticket || i) + ":" + meta.state}
           scope={scope}
           meta={meta}
@@ -616,13 +635,20 @@ function ResultBridge({ inputActions, meta, t, useChat, sessionId }) {
   const value = useChat((snapshot) => {
     const last = snapshot.timeline?.turnOrder?.at(-1);
     if (last === undefined) return "";
-    const group = reports(snapshot, last, true).find(
-      (m) => m.id === meta.id && m.mid === meta.mid,
-    );
-    return group ? JSON.stringify(group) : "";
+    const groups = reports(snapshot, last, true);
+    const group = groups.find((m) => m.id === meta.id && m.mid === meta.mid);
+    return group
+      ? JSON.stringify({ ...group, lastResult: group === groups.at(-1) })
+      : "";
   });
-  return value ? (
-    <Card inputActions={inputActions} meta={JSON.parse(value)} scope={scope} />
+  const group = value ? JSON.parse(value) : null;
+  return group ? (
+    <Card
+      latest={group.lastResult}
+      inputActions={inputActions}
+      meta={group}
+      scope={scope}
+    />
   ) : null;
 }
 // A remounted DSH tool starts folded again. Remember explicit gestures only.
@@ -754,6 +780,7 @@ function JobStatus({ snapshot, t, callId }) {
   );
 }
 function Waiting({ initial, preparing, callId, useChat, sessionId }) {
+  useAnalysisView(true);
   const fallbackKey = useChat?.(chatKey);
   const scope = sessionId || fallbackKey || "";
   const [offline, setOffline] = useState(false);
@@ -829,6 +856,8 @@ function Waiting({ initial, preparing, callId, useChat, sessionId }) {
   );
 }
 export function apply(ctx) {
+  registerHome(ctx);
+  ctx.effect(startUpdates, name + ".updates");
   // DSH restores tab records even after their provider was removed.
   let sidebar;
   ctx.inject?.(["sidebarRight"], (scoped) =>
@@ -864,7 +893,7 @@ export function apply(ctx) {
       }),
     );
   register("plugins.bundle.config", { key: name }, (props) => (
-    <Account t={props.t} />
+    <Preferences Account={Account} t={props.t} />
   ));
   register("conversation.chat.turnTail", { id: name + "/llm-usage" }, Tail);
   for (const key of ["llm_usage_analyze", "llm_usage_status"]) {

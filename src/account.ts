@@ -58,6 +58,7 @@ export function account(config = settings) {
     }
   }
   return {
+    authorizing:()=>pending.has(config.tokenFile),
     async login(locale: string) {
       const active = pending.get(config.tokenFile);
       if (active) return active.result;

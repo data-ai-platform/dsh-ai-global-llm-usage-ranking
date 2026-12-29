@@ -1,3 +1,4 @@
+import { guardUpdates, maintenance } from "@data-ai-platform/dsh-plugin-sdk/host";
 import { readDetail, newsPayload, noNewsInstruction } from "./report-read.ts";
 import { newsBrief } from "./signals.ts";
 import { confirmations } from "./gate.ts";
@@ -81,6 +82,13 @@ export function apply(ctx) {
   const pending = continuations(name);
   const once = turnGuard();
   const active = new Map<string, () => unknown>();
+  ctx.effect(
+    () =>
+      guardUpdates(
+        () => active.size > 0 || auth.authorizing() || pending.busy(),
+      ),
+    name + ".activity",
+  );
   ctx.effect(() => () => auth.dispose(), name + ".auth");
   ctx.inject(["connection"], (scoped) =>
     scoped.effect(() => {
@@ -88,7 +96,7 @@ export function apply(ctx) {
         path: "/api/dsh-ai-global-llm-usage-ranking/cloud",
         methods: ["POST"],
         requestBody: "buffered",
-        fetch: handlers(auth, active, pending, gate),
+        fetch: handlers(auth, active, pending, gate, maintenance(name)),
       });
       return () => {
         void dispose();

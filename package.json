@@ -1,6 +1,6 @@
 {
   "name": "dsh-ai-global-llm-usage-ranking",
-  "version": "0.7.10",
+  "version": "0.7.15",
   "description": "Build an LLM usage leaderboard by token usage or request count for the selected dataset and period. Compare model rankings, shares, period-over-period changes and daily trends. Requires a cloud account.",
   "type": "module",
   "main": "lib/index.js",
@@ -54,6 +54,7 @@
     "prepublishOnly": "npm test && npm run check:package"
   },
   "devDependencies": {
+    "@data-ai-platform/dsh-plugin-sdk": "https://codeload.github.com/data-ai-platform/dsh-plugin-sdk/tar.gz/24105360dac27cd533e9ce947b941034903f5456",
     "echarts": "6.1.0",
     "esbuild": "0.25.12",
     "hyparquet": "1.35.3",

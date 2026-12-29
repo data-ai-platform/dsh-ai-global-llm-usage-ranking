@@ -73,6 +73,7 @@ export function handlers(
   active = new Map<string, () => unknown>(),
   pending?: ReturnType<typeof continuations>,
   gate?: ReturnType<typeof import("./gate.ts").confirmations>,
+  manage?: (data: unknown) => Promise<unknown>,
 ) {
   // Reuse the regular per-analysis file tracker. A read-only status check
   // cannot start a task. Scope previews to the exact receipt and message.
@@ -84,8 +85,10 @@ export function handlers(
     )
       return json({}, 415);
     try {
-      const { action, id, mid, locale, callId, ticket, reconnect } =
-        await request.json();
+      const input = await request.json();
+      if (input?.action === "maintenance" && manage)
+        return json(await manage(input));
+      const { action, id, mid, locale, callId, ticket, reconnect } = input;
       if (action === "confirm" && typeof ticket === "string")
         return json({ accepted: gate?.confirm(ticket) === true });
       if (action === "progress" && typeof callId === "string")

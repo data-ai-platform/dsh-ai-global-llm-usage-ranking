@@ -62,6 +62,7 @@ test("progress preview shows real data, caps inline rows and offers inline detai
 test("host tool slot renders localized progress before the first file", async () => {
   const { outputFiles } = await build({
     entryPoints: ["src/client.tsx"],
+    loader: { ".png": "dataurl" },
     write: false,
     bundle: true,
     platform: "node",
