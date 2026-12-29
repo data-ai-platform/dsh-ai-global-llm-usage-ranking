@@ -40,6 +40,7 @@ export class DomeryApiError extends Error {
 export interface NewConversationParams {
   model_id: string;
   thinking_enabled: boolean;
+  use_search?: 1;
   content: string;
   conversation_id?: string;
   repo_info?: { type: "table_repo"; values: string[] }[];
@@ -59,6 +60,7 @@ export function makeDomeryApi(
   fetchImpl: typeof fetch = fetch,
   outerSignal?: AbortSignal,
   onRejected?: () => void,
+  renew?: (old: string) => Promise<string>,
 ): DomeryApi {
   async function post(
     url: string,
@@ -116,7 +118,7 @@ export function makeDomeryApi(
       if (typeof code === "number" && code !== 0) {
         const message = String(result.message ?? result.msg ?? "");
         throw new DomeryApiError(
-          code === 401
+          code === 401 || code === 131202
             ? "auth"
             : code === 403
               ? "permission"
@@ -146,22 +148,41 @@ export function makeDomeryApi(
     }
   }
 
-  function request(
+  let access = config.token;
+  async function request(
     action: string,
     params: Record<string, unknown>,
   ): Promise<DomeryResult> {
-    return post(
-      config.apiUrl,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${config.token}`,
+    const old = access;
+    const run = () =>
+      post(
+        config.apiUrl,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${access}`,
+          },
+          body: JSON.stringify({ action, params }),
         },
-        body: JSON.stringify({ action, params }),
-      },
-      config.timeoutMs,
-    );
+        config.timeoutMs,
+      );
+    try {
+      return await run();
+    } catch (e) {
+      if (
+        !renew ||
+        !(e instanceof DomeryApiError) ||
+        e.kind !== "auth" ||
+        outerSignal?.aborted ||
+        !(e.httpStatus === 401 || /^Domery error (401|131202)$/.test(e.message))
+      )
+        throw e;
+      const next = access !== old ? access : await renew(old);
+      if (!next || next === old) throw e;
+      access = next;
+      return run();
+    }
   }
 
   return {

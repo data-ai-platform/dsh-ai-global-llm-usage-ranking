@@ -10,6 +10,7 @@ type IDs = {
   finishedAt?: number;
   prefix?: string;
   followUp?: boolean;
+  search?: boolean;
 };
 type Entry = { start: () => Promise<IDs>; task?: Promise<IDs> };
 // Only an original tool invocation can issue a continuation. No questions,
@@ -33,12 +34,12 @@ export function continuations(
     const entry = entries.get(key);
     if (!entry) {
       try {
-        const { id, mid, startedAt, prefix, followUp, finishedAt } = JSON.parse(
-          await readFile(path, "utf8"),
-        );
+        const { id, mid, startedAt, prefix, followUp, search, finishedAt } =
+          JSON.parse(await readFile(path, "utf8"));
         return {
           id,
           mid,
+          ...(typeof search === "boolean" ? { search } : {}),
           ...(finishedAt ? { finishedAt } : {}),
           ...(startedAt && prefix ? { startedAt, prefix, followUp } : {}),
         };

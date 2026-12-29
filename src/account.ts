@@ -5,6 +5,13 @@ import { settings } from "./config.ts";
 // A short-lived loopback listener keeps the registered callback path while avoiding
 // clashes with other Domery plugins on the main DSH web server.
 export function account(config = settings) {
+  // Same DSH host, same local account. Keep one outstanding PKCE flow.
+  const key = Symbol.for("dsh.analysis.pending.v1");
+  const pending: Map<
+    string,
+    { owner: symbol; result: Promise<{ authorizeUrl: string }> }
+  > = (globalThis[key] ??= new Map());
+  const owner = Symbol();
   let listener: Server | undefined, timer: NodeJS.Timeout | undefined;
   let opening: Promise<void> | undefined;
   const origin = () => {
@@ -14,6 +21,8 @@ export function account(config = settings) {
   };
   const auth = createDomeryOAuth(config, { getOrigin: origin });
   function close() {
+    if (pending.get(config.tokenFile)?.owner === owner)
+      pending.delete(config.tokenFile);
     clearTimeout(timer);
     listener?.close();
     listener = undefined;
@@ -33,7 +42,7 @@ export function account(config = settings) {
         }
         try {
           await auth.handleCallback(req, res);
-          if ((await auth.status()).status === "signed_in") close();
+          if ((await auth.status()).status !== "pending") close();
         } catch {
           res.end();
         }
@@ -50,14 +59,31 @@ export function account(config = settings) {
   }
   return {
     async login(locale: string) {
-      await ensure();
-      clearTimeout(timer);
-      timer = setTimeout(close, 610000);
-      timer.unref();
-      return { authorizeUrl: auth.startLogin(locale).authorizeUrl };
+      const active = pending.get(config.tokenFile);
+      if (active) return active.result;
+      const result = (async () => {
+        await ensure();
+        clearTimeout(timer);
+        timer = setTimeout(close, 600000);
+        timer.unref();
+        return { authorizeUrl: auth.startLogin(locale).authorizeUrl };
+      })();
+      pending.set(config.tokenFile, { owner, result });
+      try {
+        return await result;
+      } catch (e) {
+        close();
+        throw e;
+      }
     },
     async status() {
       const s = await auth.status();
+      if (
+        !s.signedIn &&
+        pending.has(config.tokenFile) &&
+        pending.get(config.tokenFile)?.owner !== owner
+      )
+        return { signedIn: false, status: "pending" };
       return { signedIn: s.signedIn, status: s.status };
     },
     dispose() {

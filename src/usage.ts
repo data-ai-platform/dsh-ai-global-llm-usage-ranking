@@ -1,3 +1,4 @@
+import { wantsNews, webGuide } from "./context.ts";
 import {
   chartInstruction,
   replyLanguage,
@@ -16,6 +17,7 @@ export function requestUsage(
   question: string,
   id?: string,
   lang: ReplyLanguage = replyLanguage(question),
+  search = wantsNews(question),
 ): NewConversationParams {
   if (!question?.trim() || (id !== undefined && !valid(id)))
     throw Error("Invalid request");
@@ -25,13 +27,19 @@ export function requestUsage(
     content:
       question.trim() +
       "\n\n" +
-      guidance +
-      chartInstruction(lang) +
+      (search
+        ? guidance.replace(
+            /^Use only [^.]+\. ?|^仅使用指定的加密货币知识库。/,
+            "",
+          ) + webGuide
+        : guidance) +
+      (search ? "" : chartInstruction(lang)) +
       (lang === "zh"
         ? " 遵循用户要求；默认用简体中文。"
         : " Use English unless explicitly requested otherwise."),
     model_id: "20210", // DeepSeek V4.1 Flash
     thinking_enabled: false,
+    ...(search ? { use_search: 1 as const } : {}),
     repo_info: [{ type: "table_repo", values: [repo] }],
     ...(id ? { conversation_id: id } : {}),
   };
@@ -41,8 +49,9 @@ export async function start(
   q: string,
   previous?: string,
   lang?: ReplyLanguage,
+  search?: boolean,
 ) {
-  const r = await api.newConversation(requestUsage(q, previous, lang));
+  const r = await api.newConversation(requestUsage(q, previous, lang, search));
   const id = conversationIdFrom(r) || previous,
     mid = messageIdFrom(r);
   if (!valid(id) || !valid(mid)) throw Error("Unconfirmed submission");

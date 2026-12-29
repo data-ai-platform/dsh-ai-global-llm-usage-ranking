@@ -1,3 +1,5 @@
+import { Explorer } from "./explorer.tsx";
+import { words } from "./labels.ts";
 import { LanguageMenu, localDate } from "./display.tsx";
 import { dailyGrid } from "./turn.ts";
 import { Dashboard } from "./board.tsx";
@@ -359,6 +361,9 @@ function label(image, t) {
   return title || t("chartLabel");
 }
 export function Report({
+  question,
+  inputActions,
+  news,
   summary,
   terminal,
   supplements = [],
@@ -369,23 +374,40 @@ export function Report({
   href,
   busy,
   offline,
+  inlineProgress,
   connecting,
 }: any) {
+  const [day, focus] = useState("");
   const [selected, select] = useState(0);
   const [bad, fail] = useState("");
   const [choice, pick] = useState("");
   const board = html && html !== bad;
   if (busy && !board)
-    return <Live {...{ t, preview, connecting, offline, Table }} />;
+    return (
+      <Live {...{ t, preview, connecting, offline, Table, inlineProgress }} />
+    );
+  if (preview?.ranking?.length && !preview.platformTotal) {
+    preview = {
+      ...preview,
+      ranking: preview.ranking.map((x) => ({ ...x, share: null })),
+      grid: preview.grid?.map((r, i) =>
+        i ? r.map((v, j) => (j === 3 ? "" : v)) : r,
+      ),
+    };
+  }
+  if (preview?.ranking?.length)
+    summary = { ...summary, details: undefined, grid: undefined };
   const parts = [{ summary, preview }, ...supplements];
   const charts = parts.flatMap((p) => p.summary?.charts || []);
   const index = charts[selected] ? selected : 0,
     image = charts[index];
   const labels = charts.map((c) => label(c, t));
   const tables = busy ? [] : datasets(parts, t, crypto);
+  const atlas = !!preview?.daily?.lines?.length;
   const tabs = [
     ...(board ? [{ key: "board", label: t("boardTab") }] : []),
-    ...(image ? [{ key: "charts", label: t("chartsTab") }] : []),
+    ...(atlas ? [{ key: "atlas", label: t("chartsTab") }] : []),
+    ...(image && !atlas ? [{ key: "charts", label: t("chartsTab") }] : []),
     ...tables,
   ];
   const active = tabs.find((x) => x.key === choice) ?? tabs[0];
@@ -415,7 +437,7 @@ export function Report({
       {terminal && active && !preview && summary?.lead && (
         <div style={{ marginBottom: 12 }}>{summary.lead}</div>
       )}
-      {terminal && preview?.grid?.length > 1 && (
+      {terminal && !atlas && preview?.grid?.length > 1 && (
         <div style={{ marginBottom: 12, lineHeight: 1.6 }}>
           {preview.ranking?.length ? (
             <strong>
@@ -540,8 +562,15 @@ export function Report({
           <Table grid={table.grid} t={t} title={table.label} />
         </div>
       )}
+      {!busy && (active?.key === "atlas" || !atlas) && (
+        <Explorer
+          question={question}
+          plugin="Global LLM Usage Ranking"
+          {...{ preview, t, news, day, focus, inputActions }}
+        />
+      )}
       {!active && summary?.lead && <div>{summary.lead}</div>}
-      {busy ? (
+      {busy && inlineProgress ? null : busy ? (
         <div role="status" style={{ ...hint, marginTop: 9 }}>
           {t(offline ? "reconnecting" : "updatingBoard")}
         </div>
@@ -561,7 +590,14 @@ export function Report({
                 fontWeight: 600,
               }}
             >
-              {t("continueReport")} ↗
+              {news?.length
+                ? words(t.lang).eventReport
+                : preview?.daily
+                  ? words(t.lang).usageReport
+                  : preview?.market
+                    ? words(t.lang).priceReport
+                    : t("continueReport")}{" "}
+              ↗
             </a>
           </div>
         )

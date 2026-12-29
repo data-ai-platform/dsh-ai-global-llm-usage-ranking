@@ -1,9 +1,10 @@
 import { language } from "./language.ts";
 /** OAuth2（授权码 + PKCE）登录流程。 */
 import { createHash, randomBytes } from "node:crypto";
-import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
+import { saveGrant, invalid } from "./session.ts";
+import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 import type { DomeryConfig } from "./config.ts";
 import type { DomeryOAuthStatus } from "./fragment.ts";
 
@@ -195,13 +196,6 @@ function buildAuthorizeUrl(
   return url.href;
 }
 
-async function writeTokenFile(path: string, token: string): Promise<void> {
-  const file = expandHome(path);
-  await mkdir(dirname(file), { recursive: true });
-  await writeFile(file, token, { encoding: "utf8", mode: 0o600 });
-  await chmod(file, 0o600);
-}
-
 async function readTokenFile(path: string): Promise<string> {
   try {
     return (await readFile(expandHome(path), "utf8")).trim();
@@ -363,7 +357,7 @@ export function createDomeryOAuth(
   async function exchangeCode(
     code: string,
     attempt: OAuthAttempt,
-  ): Promise<string> {
+  ): Promise<Record<string, unknown>> {
     const controller = new AbortController();
     const timeout = setTimeout(
       () => controller.abort(new Error("request timeout")),
@@ -422,7 +416,7 @@ export function createDomeryOAuth(
           .join(": ");
         throw new Error(details || `HTTP ${response.status}`);
       }
-      return accessToken;
+      return payload!;
     } finally {
       clearTimeout(timeout);
     }
@@ -546,8 +540,8 @@ export function createDomeryOAuth(
     }
     active.status = "exchanging";
     try {
-      const accessToken = await exchangeCode(code, active);
-      await writeTokenFile(config.tokenFile, accessToken);
+      const grant = await exchangeCode(code, active);
+      await saveGrant(expandHome(config.tokenFile), grant);
       active.status = "authorized";
       active.message = "OAuth 授权成功，token 已保存。";
       sendHtml(
@@ -637,7 +631,11 @@ export function createDomeryOAuth(
     async status(): Promise<OAuthPageState> {
       const current = currentResult();
       const token = await readTokenFile(config.tokenFile);
-      const signedIn = token.length > 0;
+      const expired =
+        token.length > 0 && (await invalid(expandHome(config.tokenFile)));
+      const signedIn = token.length > 0 && !expired;
+      if (expired && current.status !== "pending")
+        return { signedIn: false, status: "expired" };
       if (current.status === "pending") {
         return {
           signedIn,

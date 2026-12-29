@@ -74,6 +74,7 @@ export function Live({
   t,
   connecting,
   offline,
+  inlineProgress = false,
   Table,
 }) {
   const [expanded, more] = useState(false);
@@ -146,24 +147,26 @@ export function Live({
         </div>
       )}
       <div style={{ ...row, gap: 10, marginTop: data ? 13 : 0 }}>
-        <span
-          role="status"
-          style={{ ...row, gap: 9, color: accent, flexWrap: "nowrap" }}
-        >
+        {!inlineProgress && (
           <span
-            aria-hidden="true"
-            className="dsh-dot"
-            style={{
-              width: 7,
-              height: 7,
-              flexShrink: 0,
-              borderRadius: 99,
-              background: "#169984",
-              marginLeft: 3,
-            }}
-          />
-          {t(status)}
-        </span>
+            role="status"
+            style={{ ...row, gap: 9, color: accent, flexWrap: "nowrap" }}
+          >
+            <span
+              aria-hidden="true"
+              className="dsh-dot"
+              style={{
+                width: 7,
+                height: 7,
+                flexShrink: 0,
+                borderRadius: 99,
+                background: "#169984",
+                marginLeft: 3,
+              }}
+            />
+            {t(status)}
+          </span>
+        )}
         {table.length > 4 || (rows.length && corr.length > 1) ? (
           <button
             data-more=""

@@ -13,3 +13,13 @@ Available data and interactive HTML reports appear in chat. Enlarge the preview 
 After signing in, reply **Signed in, please continue** in the same chat or click **Continue analysis** on the original card. Both use the same request. Confirming sign-in alone does not submit it. Pending requests stay in memory for 30 minutes. Resend the question after expiry or restart if it was never submitted. Submitted task IDs are saved locally so a refresh only checks the existing task.
 
 Host compatibility: DSH `>=0.1.7-alpha.1`. Representative releases through `0.4.0-alpha.1` were tested; newer releases are not blocked by an artificial upper limit. The globe menu switches controls among 12 languages for this chat. Auto follows each question. Reports keep their original language.
+
+## News and interval analysis
+
+Questions about news, announcements or drivers may trigger a public web search by the cloud service. Say “no web search” to opt out. Markers use publication dates. They establish neither event timing nor causality. Source links open external sites.
+
+Drag over the daily series or adjust the two sliders to select an interval. Change uses the first and last observations. Confirm a follow-up before sending it. Follow-ups can use account credits.
+
+### Event dates and public sources
+
+When news is requested the plugin may read up to seven public HTTPS articles on approved sites and the official DeepSeek update log for matching models. It sends no sign-in credentials or conversation text to those sites. Sites can see the network address of the DSH host. Publication dates, search dates, and observed changes are distinct. Hover or select a date to compare. Use “no web search” to opt out.

@@ -1,3 +1,6 @@
+import { newsNotice } from "./notice.ts";
+import { flowText } from "./event-labels.ts";
+import { approvalHint } from "./terms.ts";
 import { LanguageMenu, useDisplay, translator, chatKey } from "./display.tsx";
 import { groupResults } from "./turn.ts";
 import { language } from "./language.ts";
@@ -96,7 +99,22 @@ function CloudTime({ t, start, end, done = false }: any) {
     </div>
   );
 }
-function Account({ t, meta, scope }: any) {
+const loginWarning = {
+  zh: "此处的三个分析插件共用一次授权。在其他环境重新授权可能使当前登录失效。",
+  "zh-Hant":
+    "這裡的三個分析外掛共用一次授權。在其他環境重新授權可能使目前登入失效。",
+  en: "All three analysis plugins here share one sign-in. Authorizing elsewhere may end this session.",
+  ja: "3つの分析プラグインは認証を共有します。別の環境で再認証するとログアウトする場合があります。",
+  ko: "분석 플러그인 3개는 로그인을 공유합니다. 다른 환경에서 재승인하면 로그아웃될 수 있습니다.",
+  fr: "Les trois extensions partagent la connexion. Une autorisation ailleurs peut fermer cette session.",
+  de: "Die drei Analyse-Plugins teilen die Anmeldung. Eine Freigabe in einer anderen Umgebung kann diese Sitzung beenden.",
+  es: "Los tres complementos comparten la sesión. Autorizar en otro entorno puede cerrarla.",
+  pt: "Os três plugins compartilham a sessão. Autorizar em outro ambiente pode encerrá-la.",
+  ru: "Три плагина используют общий вход. Авторизация в другой среде может завершить этот сеанс.",
+  id: "Ketiga plugin berbagi satu sesi. Otorisasi di tempat lain dapat mengakhiri sesi ini.",
+  vi: "Ba tiện ích dùng chung phiên đăng nhập. Cấp quyền ở môi trường khác có thể kết thúc phiên này.",
+};
+function Account({ t, meta, scope, inputActions }: any) {
   const [state, set] = useState("checking"),
     [url, setUrl] = useState(""),
     [round, refresh] = useState(0);
@@ -148,7 +166,11 @@ function Account({ t, meta, scope }: any) {
                 ? "authFailed"
                 : "login",
         );
-        if (s.status === "pending" || (watchReceipt && !document.hidden))
+        if (
+          s.status === "pending" ||
+          meta?.approval ||
+          (watchReceipt && !document.hidden)
+        )
           timer = setTimeout(check, s.status === "pending" ? 1800 : 6000);
       } catch {
         if (!stopped && seq === n && !busy.current) set("error");
@@ -171,6 +193,11 @@ function Account({ t, meta, scope }: any) {
     set(resume ? (meta.id ? "restoring" : "submitting") : "checking");
     try {
       if (resume) {
+        if (meta.approval) {
+          const r = await call("confirm", { ticket: meta.approval });
+          if (!r.ok || !(await r.json()).accepted) throw Error();
+          return;
+        }
         if (meta.id) {
           setJob({ id: meta.id, mid: meta.mid, startedAt: meta.startedAt });
           return;
@@ -180,8 +207,15 @@ function Account({ t, meta, scope }: any) {
           setJob(data);
         else refresh((x) => x + 1);
       } else {
-        const r = await call("login", { locale: t("language") });
-        const { authorizeUrl } = await r.json();
+        const r = await call("login", {
+          locale: t("language"),
+          reconnect: !meta && state === "connected",
+        });
+        const { authorizeUrl, signedIn } = await r.json();
+        if (signedIn) {
+          refresh((x) => x + 1);
+          return;
+        }
         if (!authorizeUrl?.startsWith("https://domery.ai/connect/authorize?"))
           throw Error();
         setUrl(authorizeUrl);
@@ -197,6 +231,7 @@ function Account({ t, meta, scope }: any) {
   if (job)
     return (
       <Card
+        inputActions={inputActions}
         scope={scope}
         meta={{
           title: meta.title,
@@ -222,7 +257,7 @@ function Account({ t, meta, scope }: any) {
     );
   const connected = state === "connected",
     resume = !!meta && connected;
-  if (resume && !available && !meta.id)
+  if (resume && !available && !meta.id && !meta.approval)
     return (
       <div role="status" style={{ ...subtle, padding: 10 }}>
         ✓ {t("authorized")}
@@ -250,13 +285,24 @@ function Account({ t, meta, scope }: any) {
             </div>
           )}
           <div style={subtle}>
-            {resume
-              ? meta.id
-                ? t("readOnly")
-                : t("continueHint")
-              : waiting
-                ? t("returnHint")
-                : t("accountHint")}
+            {resume ? (
+              meta.id ? (
+                t("readOnly")
+              ) : meta.approval ? (
+                approvalHint(t.lang)
+              ) : (
+                t("continueHint")
+              )
+            ) : waiting ? (
+              t("returnHint")
+            ) : (
+              <>
+                {t("accountHint")}
+                <div style={{ marginTop: 4 }}>
+                  {loginWarning[t.lang] || loginWarning.en}
+                </div>
+              </>
+            )}
           </div>
         </div>
         {waiting && url ? (
@@ -287,11 +333,13 @@ function Account({ t, meta, scope }: any) {
     </section>
   );
 }
-function Card({ meta, scope = "" }) {
+function Card({ inputActions, meta, scope = "" }) {
   const t = useDisplay(meta, scope);
-  return <CardBody meta={meta} t={t} scope={scope} />;
+  return (
+    <CardBody inputActions={inputActions} meta={meta} t={t} scope={scope} />
+  );
 }
-function CardBody({ meta, t, scope }) {
+function CardBody({ inputActions, meta, t, scope }) {
   const { id, mid } = meta;
   const [job, update] = useState<any>({
     state: meta.state === "ready" ? "checking" : meta.state,
@@ -405,7 +453,9 @@ function CardBody({ meta, t, scope }) {
       </>
     );
   if (state === "login" && !meta.preview?.unit)
-    return <Account t={t} scope={scope} meta={meta} />;
+    return (
+      <Account t={t} scope={scope} meta={meta} inputActions={inputActions} />
+    );
   if (
     (state === "ready" && job.summary) ||
     (meta.state === "ready" &&
@@ -414,6 +464,14 @@ function CardBody({ meta, t, scope }) {
   )
     return (
       <>
+        {meta.startedAt && progressLog.has(String(meta.startedAt)) && (
+          <span
+            hidden
+            data-analysis-history={progressLog
+              .get(String(meta.startedAt))
+              ?.join(",")}
+          />
+        )}
         {meta.resumed && (
           <CloudTime
             t={t}
@@ -422,16 +480,27 @@ function CardBody({ meta, t, scope }) {
             done
           />
         )}
+        {(job.newsUnavailable ?? meta.newsUnavailable) && (
+          <div
+            role="status"
+            data-news-unavailable=""
+            style={{ ...subtle, padding: "8px 0" }}
+          >
+            {newsNotice(t.lang)}
+          </div>
+        )}
         <Report
           terminal={meta.terminal}
           question={meta.title}
           html={html}
+          inputActions={inputActions}
+          news={job.news ?? meta.news}
           summary={job.summary || meta.compact}
           supplements={meta.parts?.slice(1).map((m) => ({
             summary: extra[m.mid] ?? m.compact,
             preview: m.preview,
           }))}
-          preview={meta.preview}
+          preview={job.preview ?? meta.preview}
           steps={meta.steps}
           t={t}
           href={link(id)}
@@ -521,7 +590,7 @@ function reports(snapshot, turn, bridge = false) {
       i === grouped.findIndex((x) => x.state === "login" && !x.id),
   );
 }
-function Tail({ turn, useChat, t, sessionId }) {
+function Tail({ inputActions, turn, useChat, t, sessionId }) {
   const fallbackKey = useChat(chatKey);
   const scope = sessionId || fallbackKey;
   const serialized = useChat((snapshot) =>
@@ -531,6 +600,7 @@ function Tail({ turn, useChat, t, sessionId }) {
     <>
       {JSON.parse(serialized).map((meta, i) => (
         <Card
+          inputActions={inputActions}
           key={(meta.mid || meta.ticket || i) + ":" + meta.state}
           scope={scope}
           meta={meta}
@@ -539,7 +609,7 @@ function Tail({ turn, useChat, t, sessionId }) {
     </>
   );
 }
-function ResultBridge({ meta, t, useChat, sessionId }) {
+function ResultBridge({ inputActions, meta, t, useChat, sessionId }) {
   const fallbackKey = useChat(chatKey);
   const scope = sessionId || fallbackKey;
   // Only the primary result owns this conversation until turnTail takes over.
@@ -551,7 +621,137 @@ function ResultBridge({ meta, t, useChat, sessionId }) {
     );
     return group ? JSON.stringify(group) : "";
   });
-  return value ? <Card meta={JSON.parse(value)} scope={scope} /> : null;
+  return value ? (
+    <Card inputActions={inputActions} meta={JSON.parse(value)} scope={scope} />
+  ) : null;
+}
+// A remounted DSH tool starts folded again. Remember explicit gestures only.
+// Per-window diagnostics contain elapsed times and UI state only.
+const progressLog = new Map<string, string[]>();
+function record(id: string, el: HTMLElement, kind: string, start: number) {
+  if (!el.isConnected) return;
+  id = String(start || id);
+  if (progressLog.size >= 64 && !progressLog.has(id))
+    progressLog.delete(progressLog.keys().next().value!);
+  const history = progressLog.get(id) || [];
+  const state = kind + "-" + (el.closest("[hidden]") ? "hidden" : "visible");
+  if (history.at(-1)?.split("@")[0] !== state)
+    history.push(
+      state + "@" + Math.max(0, Math.round((Date.now() - start) / 1000)),
+    );
+  const recent = history.slice(-16);
+  progressLog.set(id, recent);
+  el.dataset.progressHistory = recent.join(",");
+}
+const foldedByUser = new Set<string>();
+function JobStatus({ snapshot, t, callId }) {
+  const statusRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = statusRef.current;
+    if (!el || !callId) return;
+    let panel = el.closest<HTMLElement>('[hidden="until-found"]');
+    let observer: MutationObserver | undefined;
+    let gesture = 0;
+    const onToggle = (e: Event) => {
+      if (!panel || panel.contains(e.target as Node)) return;
+      gesture = Date.now();
+    };
+    const frame = requestAnimationFrame(() => {
+      if (!el.isConnected) return;
+      panel = el.closest<HTMLElement>('[hidden="until-found"]') || panel;
+      record(callId, el, "mount", snapshot.startedAt);
+      if (!panel?.parentElement) return;
+      panel.parentElement.addEventListener("click", onToggle, true);
+      observer = new MutationObserver(() => {
+        if (!panel?.isConnected) return;
+        record(
+          callId,
+          el,
+          Date.now() - gesture <= 800 ? "manual" : "auto",
+          snapshot.startedAt,
+        );
+        if (Date.now() - gesture > 800) return;
+        if (panel.hasAttribute("hidden")) {
+          if (foldedByUser.size >= 128)
+            foldedByUser.delete(foldedByUser.values().next().value!);
+          foldedByUser.add(callId);
+        } else foldedByUser.delete(callId);
+      });
+      observer.observe(panel, {
+        attributes: true,
+        attributeFilter: ["hidden"],
+      });
+      if (!foldedByUser.has(callId) && panel.hasAttribute("hidden"))
+        panel.dispatchEvent(new Event("beforematch", { bubbles: true }));
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      panel?.parentElement?.removeEventListener("click", onToggle, true);
+    };
+  }, [callId]);
+  const [now, tick] = useState(Date.now);
+  useEffect(() => {
+    const id = setInterval(() => tick(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const elapsed = Math.max(0, Math.floor((now - snapshot.startedAt) / 1000));
+  const p = snapshot.preview;
+  const n = p?.daily?.days?.length || p?.market?.dates?.length;
+  const ready = !!(n || p?.grid?.length || p?.matrix);
+  const labels = flowText(t.lang);
+  const current = snapshot.checkingSources ? 3 : ready ? 4 : 5;
+  useEffect(() => {
+    if (statusRef.current)
+      record(callId, statusRef.current, "stage" + current, snapshot.startedAt);
+  }, [current, callId]);
+  const ink = "light-dark(#6549bc,#c7bbff)";
+  return (
+    <div
+      ref={statusRef}
+      data-job-stage={current}
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 10,
+        flexWrap: "wrap",
+        margin: "10px 0 4px",
+        padding: "10px 12px",
+        borderRadius: 10,
+        color: ink,
+        background: "color-mix(in srgb, " + ink + " 7%, transparent)",
+        fontSize: 12,
+      }}
+    >
+      <span
+        aria-hidden="true"
+        style={{
+          height: 8,
+          width: 8,
+          borderRadius: "50%",
+          background: "currentColor",
+          boxShadow:
+            "0 0 0 4px color-mix(in srgb, " + ink + " 12%, transparent)",
+        }}
+      />
+      <strong role="status" style={{ fontSize: 13 }}>
+        {current === 5 ? t("fetching") : labels[current]}
+      </strong>
+      <span style={{ opacity: 0.85 }}>
+        ✓ {ready ? labels[2] : labels[1]}
+        {n ? " · " + n + "D" : ""}
+      </span>
+      <span
+        style={{
+          marginLeft: "auto",
+          fontWeight: 600,
+          fontVariantNumeric: "tabular-nums",
+        }}
+      >
+        {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
+      </span>
+    </div>
+  );
 }
 function Waiting({ initial, preparing, callId, useChat, sessionId }) {
   const fallbackKey = useChat?.(chatKey);
@@ -591,17 +791,41 @@ function Waiting({ initial, preparing, callId, useChat, sessionId }) {
     snapshot.displayLang || snapshot.lang ? snapshot : initial,
     scope,
   );
+  const prompt = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!snapshot.approval) return;
+    // DSH folds active tools. Ask its native disclosure to reveal the sign-in step once.
+    const el = prompt.current;
+    const panel = el?.closest('[hidden="until-found"]');
+    if (panel) panel.dispatchEvent(new Event("beforematch", { bubbles: true }));
+    const frame = requestAnimationFrame(() =>
+      el?.scrollIntoView({ block: "nearest" }),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, [snapshot.approval]);
+  if (snapshot.approval)
+    return (
+      <div data-signin="" ref={prompt}>
+        <Account key={snapshot.approval} t={t} scope={scope} meta={snapshot} />
+      </div>
+    );
   return (
-    <Report
-      busy
-      t={t}
-      reportLang={snapshot.lang}
-      connecting={preparing}
-      question={snapshot.title}
-      preview={snapshot.preview}
-      offline={offline}
-      html={snapshot.html}
-    />
+    <>
+      {snapshot.startedAt && !offline && (
+        <JobStatus snapshot={snapshot} t={t} callId={callId} />
+      )}
+      <Report
+        busy
+        t={t}
+        inlineProgress={!!snapshot.startedAt && !offline}
+        reportLang={snapshot.lang}
+        connecting={preparing}
+        question={snapshot.title}
+        preview={snapshot.preview}
+        offline={offline}
+        html={snapshot.html}
+      />
+    </>
   );
 }
 export function apply(ctx) {
@@ -647,7 +871,7 @@ export function apply(ctx) {
     register(
       "tool.call.toolview",
       { key },
-      ({ block, t, phase, callId, useChat, sessionId }) =>
+      ({ block, inputActions, t, phase, callId, useChat, sessionId }) =>
         phase === "preparing" || phase === "start" ? (
           <Waiting
             key={callId ?? block.callId}
@@ -667,6 +891,7 @@ export function apply(ctx) {
           <>
             {block.meta?.compact && useChat && (
               <ResultBridge
+                inputActions={inputActions}
                 meta={block.meta}
                 t={t}
                 useChat={useChat}

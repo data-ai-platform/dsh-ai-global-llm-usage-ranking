@@ -60,6 +60,7 @@ type Item = {
   change: number | null;
 };
 export type Preview = {
+  platformTotal?: number;
   unit?: string;
   dates?: string;
   ranking?: Item[];
@@ -75,6 +76,7 @@ function pct(v: unknown) {
 }
 function table(rows: Row[]): Preview | undefined {
   if (!rows.length || rows.length > 5000) return;
+  const totals = new Set<number | null>();
   const items: Item[] = [],
     series = new Map<string, Map<string, number>>(),
     seen = new Set<string>();
@@ -134,6 +136,7 @@ function table(rows: Row[]): Preview | undefined {
       dates = range;
       const share = pct(r.sharepct ?? r["share%"] ?? r["份额%"] ?? r["占比%"]);
       const change = pct(r.changepct ?? r["change%"] ?? r["环比%"]);
+      totals.add(number(r.platformtotal));
       items.push({
         model,
         usage,
@@ -167,15 +170,30 @@ function table(rows: Row[]): Preview | undefined {
     };
   }
   const ranking = items.sort((a, b) => b.usage - a.usage).slice(0, 10);
-  const invalid = ranking.reduce((sum, x) => sum + (x.share ?? 0), 0) > 100.1;
+  const denominator = [...totals][0];
+  const sum = items.reduce((a, r) => a + r.usage, 0);
+  const verified =
+    totals.size === 1 &&
+    denominator != null &&
+    Number.isSafeInteger(denominator) &&
+    denominator > sum &&
+    items.every(
+      (r) =>
+        r.share === null ||
+        Math.abs(r.share - (100 * r.usage) / denominator) <= 0.051,
+    );
+
   ranking.forEach((x, i) => {
     x.rank =
       i && x.usage === ranking[i - 1].usage ? ranking[i - 1].rank : i + 1;
-    if (invalid) x.share = null;
+    x.share = verified
+      ? Number(((100 * x.usage) / denominator!).toFixed(5))
+      : null;
   });
   return {
     unit,
     dates,
+    ...(verified ? { platformTotal: denominator! } : {}),
     ranking,
     grid: [
       ["rank", "model", unit, "share_pct", "change_pct"],
