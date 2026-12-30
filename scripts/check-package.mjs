@@ -27,7 +27,7 @@ execFileSync(process.execPath, ["scripts/check-bundle.mjs"], {
 });
 mkdirSync("dist", { recursive: true });
 const [pack] = JSON.parse(
-  execFileSync("npm", ["pack", "--json", "--pack-destination", "dist"], {
+  execFileSync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", "dist"], {
     encoding: "utf8",
   }),
 );

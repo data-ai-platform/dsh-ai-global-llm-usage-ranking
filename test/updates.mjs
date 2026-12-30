@@ -45,6 +45,17 @@ function fixture(t) {
   t.mock.method(globalThis, "fetch", async (path, opt) => {
     calls.push([path, opt.body]);
     assert.equal(opt.mode, "same-origin");
+    if (path === "/dsh-market/updates")
+      return Response.json({
+        updates: {
+          [name]: {
+            kind: x.source,
+            current: x.installedVersion,
+            latest: x.latestVersion,
+            updateAvailable: x.updateAvailable,
+          },
+        },
+      });
     const payload =
       path === base + "capabilities"
         ? c
@@ -78,18 +89,18 @@ test("daily check, per-release snooze and manual recheck", async (t) => {
   const { u, x, calls } = fixture(t);
   await Promise.all([u.check(), u.check()]);
   await u.check();
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 3);
   u.later();
   const v = createUpdater(name, build);
   await v.check();
-  assert.equal(calls.length, 3);
+  assert.equal(calls.length, 4);
   assert.ok(v.get().until > Date.now() + 71 * 3600000);
   x.latestVersion = "1.3.0";
   await v.check(true);
   assert.equal(v.get().until, 0);
   v.toggle(false);
   await createUpdater(name, build).check();
-  assert.equal(calls.length, 5);
+  assert.equal(calls.length, 7);
 });
 test("held, non npm, no capability or changed target never post", async (t) => {
   const { u, x, c, calls } = fixture(t);
@@ -231,16 +242,16 @@ test("focus & conversation checks share a 15-minute cache while the app stays op
     notes: [],
   }));
   await Promise.all([a.enter(), a.enter()]);
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 3);
   now += 899000;
   await a.enter();
-  assert.equal(calls.length, 2);
+  assert.equal(calls.length, 3);
   now += 2000;
   await a.enter();
-  assert.equal(calls.length, 4);
+  assert.equal(calls.length, 6);
   now += 3600001;
   await a.check();
-  assert.equal(calls.length, 6);
+  assert.equal(calls.length, 9);
 });
 test("startup, periodic and foreground checks outlive the report, then dispose", async (t) => {
   const { scheduler } = await import("@data-ai-platform/dsh-plugin-sdk/queue");

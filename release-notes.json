@@ -1,5 +1,77 @@
 [
   {
+    "version": "0.7.19",
+    "level": "feature",
+    "text": {
+      "en": "Updates respect the Market waiting period and verify when changes take effect.",
+      "zh": "仅安装市场已开放的版本，更新后自动确认是否生效。",
+      "zh-Hant": "僅安裝市集已開放的版本，更新後自動確認是否生效。",
+      "ja": "公開済みのバージョンだけをインストールし、反映を確認します。",
+      "ko": "마켓에서 허용한 버전만 설치하고 적용 여부를 확인합니다.",
+      "es": "Solo se instalan versiones disponibles en Market y se verifica su activación.",
+      "fr": "Seules les versions disponibles sur Market sont installées et leur activation est vérifiée.",
+      "de": "Nur verfügbare Versionen werden installiert. Die Aktivierung wird geprüft.",
+      "pt": "Instalamos apenas versões disponíveis no Market e verificamos a ativação.",
+      "ru": "Устанавливаются только доступные версии. После обновления проверяется активация.",
+      "id": "Hanya versi yang tersedia di Market yang diinstal dan diperiksa aktivasinya.",
+      "vi": "Chỉ cài phiên bản được Market cho phép và kiểm tra xem đã có hiệu lực chưa."
+    }
+  },
+  {
+    "version": "0.7.18",
+    "level": "feature",
+    "text": {
+      "en": "Upgrade just one plugin to see all plugin versions in one update notice.",
+      "zh": "只需升级一个插件，就能在同一条更新提醒中查看各插件版本。",
+      "zh-Hant": "只需升級一個外掛，就能在同一則更新通知中查看各外掛版本。",
+      "ja": "プラグインを一つ更新するだけで、各バージョンを一つの通知で確認できます。",
+      "ko": "플러그인 하나만 업데이트해도 하나의 알림에서 각 플러그인의 버전을 확인할 수 있습니다.",
+      "es": "Actualiza un solo complemento para ver todas las versiones en un único aviso.",
+      "fr": "Mettez à jour une seule extension pour voir toutes les versions dans une même notification.",
+      "de": "Aktualisiere nur ein Plugin, um alle Versionen in einem Hinweis zu sehen.",
+      "pt": "Atualize apenas um plugin para ver todas as versões em um único aviso.",
+      "ru": "Обновите один плагин, чтобы увидеть все версии в одном уведомлении.",
+      "id": "Perbarui satu plugin untuk melihat semua versi dalam satu notifikasi.",
+      "vi": "Chỉ cần cập nhật một tiện ích để xem các phiên bản trong cùng một thông báo."
+    }
+  },
+  {
+    "version": "0.7.17",
+    "level": "feature",
+    "text": {
+      "en": "See versions at a glance. Select a plugin to read its changes in the DSH language.",
+      "zh": "更新提醒跟随 DSH 语言。点击插件名称可单独查看更新内容。",
+      "zh-Hant": "更新通知跟隨 DSH 語言。點選外掛名稱即可查看更新內容。",
+      "ja": "DSH の言語で更新を表示します。各プラグインを選んで変更内容を確認できます。",
+      "ko": "DSH 언어로 업데이트를 표시합니다. 플러그인을 선택해 변경 내용을 확인하세요.",
+      "es": "Las novedades usan el idioma de DSH. Selecciona un complemento para ver los cambios.",
+      "fr": "Les mises à jour suivent la langue de DSH. Sélectionnez un plugin pour voir ses nouveautés.",
+      "de": "Updates folgen der Sprache von DSH. Wähle ein Plugin, um Änderungen zu sehen.",
+      "pt": "As atualizações usam o idioma do DSH. Selecione um plugin para ver as mudanças.",
+      "ru": "Уведомления используют язык DSH. Выберите плагин, чтобы посмотреть изменения.",
+      "id": "Pembaruan mengikuti bahasa DSH. Pilih plugin untuk melihat perubahan.",
+      "vi": "Thông báo theo ngôn ngữ DSH. Chọn tiện ích để xem thay đổi."
+    }
+  },
+  {
+    "version": "0.7.16",
+    "level": "feature",
+    "text": {
+      "en": "Updates now wait for active tasks to finish.",
+      "zh": "更新前自动检查运行中的任务，避免打断分析。",
+      "zh-Hant": "更新前檢查執行中的工作，避免中斷分析。",
+      "ja": "実行中のタスクが完了するまで更新を待ちます。",
+      "ko": "실행 중인 작업이 끝날 때까지 업데이트를 보류합니다.",
+      "es": "La actualización espera a que finalicen las tareas.",
+      "fr": "La mise à jour attend la fin des tâches.",
+      "de": "Updates warten auf laufende Aufgaben.",
+      "pt": "A atualização aguarda o fim das tarefas.",
+      "ru": "Обновление дождётся завершения задач.",
+      "id": "Pembaruan menunggu tugas selesai.",
+      "vi": "Bản cập nhật sẽ chờ tác vụ hoàn tất."
+    }
+  },
+  {
     "version": "0.7.15",
     "level": "feature",
     "text": {

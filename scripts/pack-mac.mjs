@@ -3,7 +3,7 @@ import { copyFileSync, mkdirSync, readFileSync, chmodSync } from "node:fs";
 const { name, version } = JSON.parse(readFileSync("package.json", "utf8"));
 const release = name + "-" + version;
 mkdirSync("dist", { recursive: true });
-execFileSync("npm", ["pack", "--pack-destination", "dist"], {
+if (!process.argv.includes("--reuse")) execFileSync("npm", ["pack", "--pack-destination", "dist"], {
   stdio: "inherit",
 });
 const installer = readFileSync("scripts/install.command", "utf8");
