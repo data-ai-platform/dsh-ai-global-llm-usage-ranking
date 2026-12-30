@@ -1,5 +1,23 @@
 [
   {
+    "version": "0.7.20",
+    "level": "feature",
+    "text": {
+      "en": "Updated the plugin icon. Sign-in and conversation links now use axirow.ai.",
+      "zh": "插件图标已更新，登录和会话链接已迁移到 axirow.ai。",
+      "zh-Hant": "外掛圖示已更新，登入和對話連結已移至 axirow.ai。",
+      "ja": "アイコンを更新し、ログインと会話のリンクを axirow.ai に移行しました。",
+      "ko": "아이콘이 변경되고 로그인 및 대화 링크가 axirow.ai로 이전되었습니다.",
+      "es": "Nuevo icono. El acceso y los enlaces de conversación usan axirow.ai.",
+      "fr": "Nouvelle icône. La connexion et les liens de conversation utilisent axirow.ai.",
+      "de": "Neues Symbol. Anmeldung und Chatlinks nutzen jetzt axirow.ai.",
+      "pt": "Novo ícone. O login e os links de conversa usam axirow.ai.",
+      "ru": "Обновлён значок. Вход и ссылки на чаты перенесены на axirow.ai.",
+      "id": "Ikon baru. Login dan tautan percakapan kini menggunakan axirow.ai.",
+      "vi": "Biểu tượng mới. Đăng nhập và liên kết hội thoại chuyển sang axirow.ai."
+    }
+  },
+  {
     "version": "0.7.19",
     "level": "feature",
     "text": {

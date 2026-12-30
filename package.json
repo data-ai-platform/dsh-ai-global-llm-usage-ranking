@@ -1,6 +1,6 @@
 {
   "name": "dsh-ai-global-llm-usage-ranking",
-  "version": "0.7.19",
+  "version": "0.7.20",
   "description": "Build an LLM usage leaderboard by token usage or request count for the selected dataset and period. Compare model rankings, shares, period-over-period changes and daily trends. Requires a cloud account.",
   "type": "module",
   "main": "lib/index.js",
@@ -15,7 +15,9 @@
     "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
+  "icon": "assets/usage-ranking.png",
   "files": [
+    "assets/usage-ranking.png",
     "lib",
     "cordis.patch.yml",
     "locale",

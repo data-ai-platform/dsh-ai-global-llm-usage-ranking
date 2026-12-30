@@ -1,6 +1,6 @@
 import { homedir } from "node:os";
 import { join } from "node:path";
-export const base = "https://domery.ai";
+export const base = "https://axirow.ai";
 export const settings = {
   tokenFile: join(homedir(), ".dsh/dsh-ai-mola-video/production/token"),
   oauthRedirectUri: "",

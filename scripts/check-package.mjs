@@ -31,7 +31,9 @@ const [pack] = JSON.parse(
     encoding: "utf8",
   }),
 );
+assert.equal(pkg.icon, "assets/usage-ranking.png");
 const expected = [
+  pkg.icon,
   "package.json",
   "README.md",
   "THIRD-PARTY-NOTICES.txt",
@@ -45,6 +47,7 @@ const expected = [
 ];
 assert.deepEqual(pack.files.map((f) => f.path).sort(), expected.sort());
 for (const path of expected) {
+  if (path === pkg.icon) continue;
   assert.doesNotMatch(
     read(path),
     /\.woa\.com|\/Users\/|-----BEGIN [^\n]*PRIVATE KEY|(?:ghp_|github_pat_|ark_|domery_sk_)[\w-]{16,}|[?&](?:q-signature|x-cos-security-token)=/i,

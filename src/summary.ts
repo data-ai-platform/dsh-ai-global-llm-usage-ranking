@@ -25,7 +25,7 @@ function safe(url: string) {
     const u = new URL(url);
     return (
       [
-        "https://domery.ai",
+        "https://axirow.ai",
         "https://dola-singapore-1258344701.cos.ap-singapore.myqcloud.com",
       ].includes(u.origin) &&
       !u.username &&

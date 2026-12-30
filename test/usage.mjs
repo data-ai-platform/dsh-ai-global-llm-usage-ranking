@@ -78,7 +78,7 @@ test("date-free results survive DSH JSON round trips", () => {
   for (const body of [
     "A finished report",
     "|Model|Tokens|\n|---|---|\n|A|894|",
-    "![chart](https://domery.ai/usage.png)",
+    "![chart](https://axirow.ai/usage.png)",
   ]) {
     const summary = summarize(body);
     assert.deepEqual(JSON.parse(JSON.stringify(summary)), summary);

@@ -1,3 +1,4 @@
+import brandIcon from "../assets/usage-ranking.png";
 import {
   Preferences,
   Version,
@@ -21,7 +22,7 @@ export const name = "dsh-ai-global-llm-usage-ranking";
 export const inject = ["slots", "locale"];
 const route = "/api/dsh-ai-global-llm-usage-ranking/cloud";
 const link = (id: string) =>
-  "https://domery.ai/ai-chat?conversation=" + encodeURIComponent(id);
+  "https://axirow.ai/ai-chat?conversation=" + encodeURIComponent(id);
 const call = (action: string, data = {}) =>
   fetch(route, {
     method: "POST",
@@ -62,17 +63,7 @@ const button = {
 };
 const subtle = { fontSize: 12, opacity: 0.72 };
 function UsageIcon() {
-  return (
-    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="9" fill="#162748" />
-      <path
-        d="M7 9h18M7 16h13M7 23h8"
-        stroke="#72e4d0"
-        strokeWidth="3.5"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
+  return <img src={brandIcon} alt="" width={32} height={32} style={{ flexShrink: 0 }} />;
 }
 function CloudTime({ t, start, end, done = false }: any) {
   const [now, setNow] = useState(() => Date.now());
@@ -224,7 +215,7 @@ function Account({ t, meta, scope, inputActions }: any) {
           refresh((x) => x + 1);
           return;
         }
-        if (!authorizeUrl?.startsWith("https://domery.ai/connect/authorize?"))
+        if (!authorizeUrl?.startsWith("https://axirow.ai/connect/authorize?"))
           throw Error();
         setUrl(authorizeUrl);
         window.open(authorizeUrl, "_blank", "noopener,noreferrer");
@@ -579,7 +570,7 @@ function CardBody({ inputActions, meta, t, scope, latest }) {
           <span style={subtle}>{t("note")}</span>
         )}
         <a
-          href={id ? link(id) : "https://domery.ai/ai-chat"}
+          href={id ? link(id) : "https://axirow.ai/ai-chat"}
           target="_blank"
           rel="noreferrer"
           style={button}
